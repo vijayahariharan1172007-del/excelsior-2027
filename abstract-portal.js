@@ -39,7 +39,7 @@
  async function loadEligible(){
    const r=await api({action:'eligible',accessToken:auth.accessToken,masterId:auth.master.masterId});
    $('abstractUserName').textContent=auth.master.name||'PARTICIPANT';
-   $('abstractUserId').textContent='MASTER ID • '+auth.master.masterId;
+   $('abstractUserId').textContent='REGISTERED GMAIL • '+(auth.master.email||'');
    const list=$('abstractEventList');
    if(!r.events?.length){
      list.innerHTML='<div class="identity-card"><h3>SUBMISSION NOT AVAILABLE</h3><p>You can submit only after you have registered for a submission-based event such as Poster, Slogan, Symposium 1 or Symposium 2.</p></div>';
