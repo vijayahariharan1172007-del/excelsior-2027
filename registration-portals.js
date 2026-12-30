@@ -293,10 +293,16 @@ async function completeRegistration(utr=''){
  try{
   const created=await api('create-event-registration',{accessToken:auth.accessToken,masterId:auth.master.masterId,name:auth.master.name,phone:auth.master.phone,eventKey:current.key,utr:fee?String(utr).trim():'',customFields:{},teamMembers:current.team?current.verifiedTeam||[]:[]});
   $('successEvent').textContent=current.displayTitle||current.title;
-  $('successMessage').textContent=current.key==='symposium-1'||current.key==='symposium-2'
+  const registrationMessage=current.key==='symposium-1'||current.key==='symposium-2'
    ?'Your team registration has been received. Submit one PDF abstract per team using the button below.'
    :current.requires_abstract?'Your event registration has been received. Upload your entry using the submission button below.'
    :'Your event registration has been received successfully. Keep your registered Gmail and mobile number for event updates.';
+  const expectedEmails=current.team?(current.verifiedTeam||[]).length+1:1;
+  const sentEmails=Number(created.emailSentCount||0);
+  const emailMessage=sentEmails===expectedEmails
+   ?'Confirmation email sent to '+sentEmails+' participant(s).'
+   :'Confirmation email sent to '+sentEmails+' of '+expectedEmails+' participant(s). '+(created.emailFailureReason||'Please check Gmail settings or contact the organisers.');
+  $('successMessage').textContent=registrationMessage+' '+emailMessage;
   $('successTeamSummary').textContent=current.team?(String((current.verifiedTeam||[]).length+1)+' MEMBERS'):'INDIVIDUAL';
   $('successFeeSummary').textContent=fee?'₹'+fee.toLocaleString('en-IN')+' · UTR SUBMITTED':'FREE';
   $('abstractButton').hidden=current.requires_abstract!==true;
