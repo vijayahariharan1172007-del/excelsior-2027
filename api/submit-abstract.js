@@ -6,6 +6,8 @@ const fallbackSubmissionEvent=(eventKey,eventTitle)=>{
 };
 const isSymposium=eventKey=>['symposium-1','symposium-2'].includes(String(eventKey||'').toLowerCase());
 const isPdf=(fileName,fileType)=>String(fileName||'').toLowerCase().endsWith('.pdf')&&(!fileType||String(fileType).toLowerCase()==='application/pdf');
+const ext=name=>(String(name||'').toLowerCase().match(/\\.([a-z0-9]+)$/)||[])[1]||'';
+const isAllowedEventFile=(eventKey,fileName)=>{const e=ext(fileName);if(eventKey==='senior-quiz')return ['pdf','jpg','jpeg','png'].includes(e);if(eventKey==='poster-slogan')return ['jpg','jpeg','png','gif','mp4','webm'].includes(e);return true;};
 
 async function getEligibleRegistrations(masterId){
   const [regsRes,portalsRes]=await Promise.all([
@@ -71,6 +73,8 @@ module.exports=async(req,res)=>{
       // Poster -> JPEG preferred; Slogan & Meme -> PDF preferred; Symposium -> PDF preferred.
       if(!fileName)return fail(res,400,'Submission file name is required');
       if(isSymposium(reg.event_key)&&!isPdf(fileName,fileType))return fail(res,400,'Symposium abstracts must be submitted as PDF files.');
+      if(!isAllowedEventFile(reg.event_key,fileName))return fail(res,400,reg.event_key==='senior-quiz'?'E-poster entries must be PDF, JPG or PNG files.':'Meme entries must be JPG, PNG, GIF, MP4 or WEBM files.');
+      if(!isAllowedEventFile(reg.event_key,fileName))return fail(res,400,reg.event_key==='senior-quiz'?'E-poster entries must be PDF, JPG or PNG files.':'Meme entries must be JPG, PNG, GIF, MP4 or WEBM files.');
       if(!Number.isFinite(fileSize)||fileSize<=0||fileSize>10*1024*1024)return fail(res,400,'File must be 10 MB or smaller');
       const safeName=fileName.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-140);
       const path=`${id}/${reg.event_key}/${Date.now()}-${safeName}`;
