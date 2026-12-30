@@ -2,8 +2,10 @@ const {supabase,ok,fail,verifyProof,getSupabaseClient}=require('../lib/server');
 
 const fallbackSubmissionEvent=(eventKey,eventTitle)=>{
   const k=String(eventKey||'').toLowerCase(), t=String(eventTitle||'').toLowerCase();
-  return k==='symposium-1'||k==='symposium-2'||k.includes('poster')||k.includes('slogan')||t.includes('poster')||t.includes('slogan')||t.includes('symposium 1')||t.includes('symposium 2');
+  return k==='symposium-1'||k==='symposium-2'||t.includes('celestial council')||t.includes('incursion conclave');
 };
+const isSymposium=eventKey=>['symposium-1','symposium-2'].includes(String(eventKey||'').toLowerCase());
+const isPdf=(fileName,fileType)=>String(fileName||'').toLowerCase().endsWith('.pdf')&&(!fileType||String(fileType).toLowerCase()==='application/pdf');
 
 async function getEligibleRegistrations(masterId){
   const [regsRes,portalsRes]=await Promise.all([
@@ -68,6 +70,7 @@ module.exports=async(req,res)=>{
       // All file formats are accepted. Event-specific format guidance is advisory:
       // Poster -> JPEG preferred; Slogan & Meme -> PDF preferred; Symposium -> PDF preferred.
       if(!fileName)return fail(res,400,'Submission file name is required');
+      if(isSymposium(reg.event_key)&&!isPdf(fileName,fileType))return fail(res,400,'Symposium abstracts must be submitted as PDF files.');
       if(!Number.isFinite(fileSize)||fileSize<=0||fileSize>10*1024*1024)return fail(res,400,'File must be 10 MB or smaller');
       const safeName=fileName.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-140);
       const path=`${id}/${reg.event_key}/${Date.now()}-${safeName}`;
@@ -83,6 +86,7 @@ module.exports=async(req,res)=>{
       const filePath=String(b.filePath||'').trim(),fileName=String(b.fileName||'').trim(),fileType=String(b.fileType||'').trim().toLowerCase(),fileSize=Number(b.fileSize||0);
       if(!filePath||!fileName)return fail(res,400,'Submission file is required');
       if(!filePath.startsWith(`${id}/${reg.event_key}/`))return fail(res,403,'Invalid submission file path');
+      if(isSymposium(reg.event_key)&&!isPdf(fileName,fileType))return fail(res,400,'Symposium abstracts must be submitted as PDF files.');
       if(fileSize<=0||fileSize>10*1024*1024)return fail(res,400,'File must be 10 MB or smaller');
       const ins=await supabase.from('abstract_submissions').insert({event_registration_id:reg.id,master_id:id,event_key:reg.event_key,event_title:reg.event,title:fileName,abstract_text:'FILE SUBMISSION',team_id:teamId,team_master_ids:teamMasterIds,file_path:filePath,file_name:fileName,file_size:fileSize,file_type:fileType,status:'submitted',submitted_at:new Date().toISOString()}).select('id').maybeSingle();
       if(ins.error){if(ins.error.code==='23505')return fail(res,409,'A submission has already been received for this event');throw ins.error;}
