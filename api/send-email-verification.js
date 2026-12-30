@@ -9,12 +9,12 @@ function mailFailure(error){
 module.exports=async(req,res)=>{try{
   if(req.method!=='POST')return fail(res,405,'Method not allowed');
   const email=String(req.body?.email||'').trim().toLowerCase();
-  if(!/^[a-z0-9._%+-]+@gmail\\.com$/.test(email))return fail(res,400,'Valid Gmail address required');
+  if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(email))return fail(res,400,'Valid Gmail address required');
   if(!(await getRuntimeSetting('gmail_verification_enabled',true)))return fail(res,503,'Gmail verification is currently disabled by Master Admin.');
   const mailer=await getMailer();
   if(!mailer)return fail(res,503,'Gmail sender or App Password is missing. Configure both in Master Admin → Service Setup, or add GMAIL_SENDER and GMAIL_APP_PASSWORD to Netlify environment variables.');
   const sender=String(await getRuntimeSecret('gmail_sender',process.env.GMAIL_SENDER||'')).trim();
-  const base=String(await getRuntimeSetting('public_base_url',process.env.PUBLIC_BASE_URL||'')).trim().replace(/\\/$/,'');
+  const base=String(await getRuntimeSetting('public_base_url',process.env.PUBLIC_BASE_URL||'')).trim().replace(/\/$/,'');
   if(!base)return fail(res,503,'Public website URL is not configured. Set PUBLIC_BASE_URL in Netlify or public_base_url in Master Admin → Service Setup.');
   try{await mailer.verify();}catch(error){console.error('Gmail SMTP verification failed:',error?.code||'unknown',error?.message||'');return fail(res,503,mailFailure(error));}
   const since=new Date(Date.now()-10*60*1000).toISOString();
