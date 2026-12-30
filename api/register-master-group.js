@@ -1,4 +1,5 @@
 const crypto=require('crypto');
+const QRCode=require('qrcode');
 const {supabase,ok,fail,getMailer,getRuntimeSecret}=require('../lib/server');
 const FEE_PER_PERSON=50;
 async function getPaymentUpiId(){const r=await supabase.from('system_settings').select('value_json').eq('key','payment_upi_id').maybeSingle();if(r.error)throw r.error;const value=r.data?.value_json;return typeof value==='string'?value:String(value?.upi_id||'').trim();}
@@ -53,17 +54,23 @@ async function sendConfirmations(people,mailer){
  let sent=0,failed=0,reason='';
  for(const p of people){
   try{
+   const credential=await supabase.from('qr_credentials').select('token').eq('master_id',p.masterId).eq('qr_status','active').maybeSingle();
+   if(credential.error)throw credential.error;
+   if(!credential.data?.token)throw new Error('QR credential is not available for this Master ID.');
+   const qrBuffer=await QRCode.toBuffer(credential.data.token,{errorCorrectionLevel:'H',type:'png',width:440,margin:2,color:{dark:'#102b60',light:'#ffffff'}});
    await mailer.sendMail({
-    from:`EXCELSIOR'26 Registration <${sender}>`,
+    from:`EXCELSIOR'27 Registration <${sender}>`,
     to:p.email,
-    subject:"EXCELSIOR'26 — Pre-registration successful",
-    text:"Hello "+p.name+",\n\nYour EXCELSIOR'26 pre-registration has been successfully completed.\nUse this registered Gmail address and mobile number to access event registration and your participant profile.\n\nThank you.",
-    html:'<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:26px;background:#0b1010;color:#f5fff7"><h1 style="color:#8cff9e">EXCELSIOR\'26</h1><h2>Pre-registration successful</h2><p>Hello '+esc(p.name)+',</p><p>Your EXCELSIOR\'26 pre-registration has been successfully completed.</p><p>Use this registered Gmail address and mobile number to access event registration and your participant profile.</p><p style="color:#9eaaa0">Thank you for registering.</p></div>'
+    subject:"EXCELSIOR'27 — Master Registration successful",
+    text:"Hello "+p.name+",\n\nYour EXCELSIOR'27 Master Registration has been successfully completed.\nYour Master ID is "+p.masterId+". Your attached QR contains a private random key linked to this Master ID. Keep the QR private and present it only to an authorised EXCELSIOR'27 admin when requested.\n\nUse this registered Gmail address and mobile number to access event registration and your participant profile.\n\nThank you.",
+    html:'<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:26px;background:#0b1010;color:#f5fff7"><h1 style="color:#8cff9e">EXCELSIOR\\'27</h1><h2>Master Registration successful</h2><p>Hello '+esc(p.name)+',</p><p>Your EXCELSIOR\\'27 Master Registration has been successfully completed.</p><p><strong>Master ID: '+esc(p.masterId)+'</strong></p><p>Your attached QR contains a private random key linked to this Master ID. Keep this QR private and show it only to an authorised EXCELSIOR\\'27 admin when requested.</p><img src="cid:excelsior-master-qr" alt="EXCELSIOR QR" width="220" height="220" style="display:block;background:#fff;padding:12px;border-radius:12px;margin:20px auto"><p>Use this registered Gmail address and mobile number to access event registration and your participant profile.</p><p style="color:#9eaaa0">Thank you for registering.</p></div>',
+    attachments:[{filename:'excelsior-master-qr.png',content:qrBuffer,cid:'excelsior-master-qr',contentDisposition:'inline'}]
    });sent++;
   }catch(e){failed++;reason=e?.code==='EAUTH'?'Gmail rejected the sender credentials. Check the Gmail App Password.':'Gmail could not deliver one or more confirmation emails.';console.error('group pre-registration email failed',p.email,e?.code||'unknown',e?.message||'')}
  }
  return {sent,failed,reason};
 }
+
 module.exports=async(req,res)=>{
  try{
   if(req.method!=='POST')return fail(res,405,'Method not allowed');
