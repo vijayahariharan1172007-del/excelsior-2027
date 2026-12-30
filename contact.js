@@ -9,8 +9,8 @@
    let data={};try{data=JSON.parse(row?.content||'{}')}catch{}
    const contacts=Array.isArray(data.contacts)?data.contacts:[];
    host.innerHTML=contacts.length?contacts.map((p,i)=>{
-    const phone=String(p.phone||'').replace(/\\D/g,'').slice(-10);
-    return '<article class="coordinator-card"><span class="coordinator-index">0'+(i+1)+'</span><div class="coordinator-role">'+esc(p.role)+'</div><h2>'+esc(p.name)+'</h2><a class="coordinator-phone" href="tel:'+phone+'" aria-label="Call '+esc(p.name)+'">☎ &nbsp; +91 '+phone.replace(/(\\d{5})(\\d{5})/,'$1 $2')+'</a><span class="coordinator-line"></span></article>';
+    const phone=String(p.phone||'').replace(/\D/g,'').slice(-10);
+    return '<article class="coordinator-card"><span class="coordinator-index">0'+(i+1)+'</span><div class="coordinator-role">'+esc(p.role)+'</div><h2>'+esc(p.name)+'</h2><a class="coordinator-phone" href="tel:'+phone+'" aria-label="Call '+esc(p.name)+'">☎ &nbsp; +91 '+phone.replace(/(\d{5})(\d{5})/,'$1 $2')+'</a><span class="coordinator-line"></span></article>';
    }).join(''):'<p class="contact-empty">Contact details will be published shortly.</p>';
    const title=document.querySelector('.heading h1');if(title&&row?.title)title.textContent=row.title;
   }catch(e){host.innerHTML='<p class="contact-empty">Contact details are temporarily unavailable.</p>'}
