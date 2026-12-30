@@ -351,3 +351,36 @@ body.overlay-lock{overflow:hidden}.registration-event-overlay{position:fixed;ins
 /* Group pre-registration: compact participant cards and fee status. */
 .participants-list{display:grid;gap:14px;margin:14px 0}.participant-card{padding:16px;border:1px solid rgba(255,75,90,.25);border-radius:13px;background:rgba(255,255,255,.035)}.participant-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;color:#ff7782;font:800 10px Orbitron,sans-serif;letter-spacing:.08em}.participant-card-head span{color:#7e8997;font-size:8px}.participant-card-head button{border:1px solid rgba(255,90,100,.35);background:transparent;color:#ff8790;border-radius:7px;padding:7px 9px;font:700 8px Orbitron,sans-serif}.participant-card label{display:block;margin:10px 0;color:#aab4bf;font:700 9px Montserrat,sans-serif}.participant-card input,.participant-card select{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid rgba(150,165,180,.28);border-radius:8px;background:#10151a;color:#fff;font:500 13px Montserrat,sans-serif}.participant-status{min-height:14px;margin:9px 0 0;font:700 9px Montserrat,sans-serif}.participant-status.is-existing{color:#83e6a0}.participant-status.is-new{color:#ffcb75}#addParticipant{margin:4px 0 12px}.registration-warning{margin-top:14px}.registration-warning span{line-height:1.6}
 @media(max-width:600px){.participant-card{padding:12px}.participant-card input,.participant-card select{font-size:16px}}
+
+/* J.A.R.V.I.S. action loader: only show for a user-initiated API request. */
+#jarvisActionLoader{z-index:10050}
+#jarvisActionLoader.open{pointer-events:none}
+.jarvis-action-card{width:min(360px,88vw);padding:25px 22px 21px;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.32),0 0 35px rgba(24,177,235,.16)}
+/* Premium Master Registration success panel */
+.success-overlay{z-index:150;padding:18px 14px;background:rgba(8,15,32,.78)!important;backdrop-filter:blur(13px)!important}
+.success-card.master-success{position:relative;width:min(560px,100%);max-height:min(92vh,850px);overflow-y:auto;padding:28px 24px 20px!important;border-radius:25px!important;text-align:center!important;background:linear-gradient(160deg,#fff 0%,#f7f9ff 58%,#edf2ff 100%)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 30px 90px rgba(5,20,65,.35),inset 0 1px 0 #fff!important}
+.success-card.master-success:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#d21e39,#234cc7,#4db5ff)}
+.success-topline{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:15px}
+.success-check{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#e9f9ef;border:1px solid #a8e4bd;color:#16864b;font:900 24px/1 Arial;box-shadow:0 5px 16px rgba(22,134,75,.12)}
+.success-badge{padding:8px 11px;border-radius:30px;background:#eaf0ff;color:#2349b9;font:800 8px/1 Orbitron,sans-serif;letter-spacing:.12em}
+.success-eyebrow{margin:0 0 9px!important;color:#bd263e!important;font:800 8px/1.5 Orbitron,sans-serif!important;letter-spacing:.19em}
+.success-heading{margin:0!important;color:#14244f!important;font:900 clamp(29px,8vw,43px)/.98 Cinzel,serif!important;letter-spacing:.035em}
+.success-heading em{font-style:normal;color:#2453cf}
+.success-card.master-success .success-name{margin:13px 0 17px!important;color:#26365f!important;font:700 13px/1.45 Montserrat,sans-serif!important}
+.success-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:17px 0;padding:12px;border:1px solid #dce4f5;border-radius:16px;background:rgba(255,255,255,.8)}
+.success-summary>div{min-width:0;padding:5px 2px}
+.success-summary>div+div{border-left:1px solid #e2e8f5}
+.success-summary span{display:block;margin-bottom:7px;color:#78839d;font:800 7px/1.3 Orbitron,sans-serif;letter-spacing:.07em}
+.success-summary strong{display:block;color:#172c66;font:900 clamp(13px,3.8vw,18px)/1.2 Montserrat,sans-serif}
+.success-summary .success-confirmed{color:#13834b;font-size:9px}
+.success-card.master-success .master-code-note{margin:13px auto 17px!important;max-width:440px;color:#66718c!important;font:600 10px/1.7 Montserrat,sans-serif!important;letter-spacing:.015em}
+.success-next{margin:0 0 18px;padding:14px 15px;text-align:left;border:1px solid #dce4f5;border-radius:15px;background:linear-gradient(135deg,#f8faff,#fff)}
+.success-next-title{display:block;margin-bottom:10px;color:#2349b9;font:800 8px/1 Orbitron,sans-serif;letter-spacing:.12em}
+.success-next ol{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.success-next li{display:flex;align-items:flex-start;gap:10px;color:#596681;font:600 9px/1.5 Montserrat,sans-serif}
+.success-next li b{flex:0 0 24px;color:#c02b45;font:800 8px/1.5 Orbitron,sans-serif}
+.success-card.master-success .success-actions{margin-top:5px}
+.success-card.master-success .success-actions button{width:100%;min-height:48px;margin:0;padding:13px 15px;border:0!important;border-radius:12px!important;background:linear-gradient(110deg,#173fbd,#1676ec)!important;color:#fff!important;box-shadow:0 10px 24px rgba(31,79,193,.24);font:800 9px/1.3 Orbitron,sans-serif!important;letter-spacing:.055em}
+.success-actions button span{margin-left:6px;font-size:15px}
+.success-footer{margin:14px 0 0!important;color:#a0a9bb!important;font:700 7px/1 Orbitron,sans-serif!important;letter-spacing:.16em}
+@media(max-width:480px){.success-card.master-success{padding:24px 16px 17px!important;border-radius:20px!important}.success-summary{gap:3px;padding:9px 5px}.success-summary span{font-size:6px}.success-summary strong{font-size:13px}.success-card.master-success .master-code-note{font-size:9px!important}}
