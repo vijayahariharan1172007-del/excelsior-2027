@@ -7,17 +7,17 @@ const api=async(path,body={})=>{
  return j;
 };
 const ORDER=[
- ['symposium-1','01','SYMPOSIUM 1'],['symposium-2','02','SYMPOSIUM 2'],
- ['junior-quiz','03','JUNIOR QUIZ'],['senior-quiz','04','SENIOR QUIZ'],
- ['meme','05','MEME & SLOGAN'],['poster-slogan','06','POSTER']
+ ['symposium-1','01','THE CELESTIAL COUNCIL'],['symposium-2','02','THE INCURSION CONCLAVE'],
+ ['junior-quiz','03','DR. STRANGE’S MINDSCAPE'],['senior-quiz','04','THE MYSTERIO EFFECT'],
+ ['meme','05','THE QUIP WARS'],['poster-slogan','06','LOKI’D & LOADED']
 ];
 const FALLBACK=[
- {key:'symposium-1',serial:'01',title:'SYMPOSIUM 1',description:'Register with your verified participant details for Symposium 1.',fee:100,team:true,requires_abstract:true,enabled:true},
- {key:'symposium-2',serial:'02',title:'SYMPOSIUM 2',description:'Register with your verified participant details for Symposium 2.',fee:100,team:true,requires_abstract:true,enabled:true},
- {key:'junior-quiz',serial:'03',title:'JUNIOR QUIZ',description:'Register with your verified participant details for Junior Quiz.',fee:50,team:true,requires_abstract:false,enabled:true},
- {key:'senior-quiz',serial:'04',title:'SENIOR QUIZ',description:'Register with your verified participant details for Senior Quiz.',fee:50,team:true,requires_abstract:false,enabled:true},
- {key:'meme',serial:'05',title:'MEME & SLOGAN',description:'Register with your verified participant details for Meme & Slogan.',fee:0,team:false,requires_abstract:true,enabled:true},
- {key:'poster-slogan',serial:'06',title:'POSTER',description:'Register with your verified participant details for Poster.',fee:0,team:false,requires_abstract:true,enabled:true}
+ {key:'symposium-1',serial:'01',title:'THE CELESTIAL COUNCIL',description:'The Ripple Effect — General Medicine, Paediatrics and Pathology. Teams of 4–6.',fee:100,team:true,teamMin:4,teamMax:6,requires_abstract:true,enabled:true},
+ {key:'symposium-2',serial:'02',title:'THE INCURSION CONCLAVE',description:'From Anatomy to Intervention — General Surgery and Obstetrics & Gynaecology. Teams of 4–6.',fee:100,team:true,teamMin:4,teamMax:6,requires_abstract:true,enabled:true},
+ {key:'junior-quiz',serial:'03',title:'DR. STRANGE’S MINDSCAPE',description:'The Domino Effect academic team challenge. Exactly 3 members; prelims ₹100/team.',fee:100,team:true,teamMin:3,teamMax:3,requires_abstract:false,enabled:true},
+ {key:'senior-quiz',serial:'04',title:'THE MYSTERIO EFFECT',description:'Individual e-poster creation competition covering ENT and Ophthalmology.',fee:0,team:false,requires_abstract:false,enabled:true},
+ {key:'meme',serial:'05',title:'THE QUIP WARS',description:'Individual slogan writing competition on Community Medicine.',fee:0,team:false,requires_abstract:false,enabled:true},
+ {key:'poster-slogan',serial:'06',title:'LOKI’D & LOADED',description:'Individual meme creation competition on Community Medicine.',fee:0,team:false,requires_abstract:false,enabled:true}
 ];
 let events=[...FALLBACK],current=null,auth=null;
 const phone=v=>String(v??'').replace(/\D/g,'').slice(-10);
@@ -105,7 +105,7 @@ function renderEventChoices(){
 
 let eventDetailOverlay=null;
 function ensureEventDetailOverlay(){if(eventDetailOverlay)return eventDetailOverlay;eventDetailOverlay=document.createElement('div');eventDetailOverlay.className='event-detail-overlay registration-event-overlay';eventDetailOverlay.innerHTML='<div class="event-detail-shell"><button class="event-detail-close" type="button">×</button><div class="event-detail-orbit"><span></span><i></i></div><div class="event-detail-body"><p class="event-detail-eyebrow"></p><h2></h2><p class="event-detail-subtitle"></p><div class="event-detail-rule"></div><p class="event-detail-description"></p><div class="event-detail-grid"></div><div class="event-detail-points"></div><div class="event-detail-actions"><button class="event-detail-cta" type="button">CONTINUE TO REGISTRATION <span>›</span></button><button class="event-detail-back" type="button">CLOSE</button></div></div></div>';document.body.appendChild(eventDetailOverlay);const close=()=>{eventDetailOverlay.classList.remove('open');document.body.classList.remove('overlay-lock')};eventDetailOverlay.querySelector('.event-detail-close').onclick=close;eventDetailOverlay.querySelector('.event-detail-back').onclick=close;eventDetailOverlay.addEventListener('click',e=>{if(e.target===eventDetailOverlay)close()});eventDetailOverlay.querySelector('.event-detail-cta').onclick=()=>{const key=eventDetailOverlay.dataset.key;close();openEvent(key)};return eventDetailOverlay}
-function showEventDetails(key){const e=events.find(x=>x.key===key);if(!e)return;const o=ensureEventDetailOverlay();o.dataset.key=key;o.style.setProperty('--detail-accent',e.accent||'#36aaff');o.querySelector('.event-detail-eyebrow').textContent='EVENT '+String(e.serial||'01').padStart(2,'0')+' // '+(e.displayTitle||e.title);o.querySelector('h2').textContent=e.displayTitle||e.title;o.querySelector('.event-detail-subtitle').textContent=e.subtitle||'Event registration portal';o.querySelector('.event-detail-description').textContent=e.description||'Register with your verified Master ID.';o.querySelector('.event-detail-grid').innerHTML=[['FORMAT',e.team?'TEAM EVENT':'INDIVIDUAL EVENT'],['FEE',Number(e.fee||0)?'₹'+Number(e.fee).toLocaleString('en-IN'):'FREE'],['ABSTRACT',e.requires_abstract?'REQUIRED':'NOT REQUIRED'],['STATUS',e.enabled===false?'CLOSED':'OPEN']].map(x=>'<div class="detail-stat"><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong></div>').join('');o.querySelector('.event-detail-points').innerHTML=(e.points||['Gmail and mobile verification','Registration confirmation']).map(x=>'<span><i>✦</i>'+esc(x)+'</span>').join('');o.classList.add('open');document.body.classList.add('overlay-lock')}
+function showEventDetails(key){const e=events.find(x=>x.key===key);if(!e)return;const o=ensureEventDetailOverlay();o.dataset.key=key;o.style.setProperty('--detail-accent',e.accent||'#36aaff');o.querySelector('.event-detail-eyebrow').textContent='EVENT '+String(e.serial||'01').padStart(2,'0')+' // '+(e.displayTitle||e.title);o.querySelector('h2').textContent=e.displayTitle||e.title;o.querySelector('.event-detail-subtitle').textContent=e.subtitle||'Event registration portal';o.querySelector('.event-detail-description').textContent=e.description||'Register with your verified Master ID.';const size=e.team?(e.teamMin===e.teamMax?String(e.teamMin)+' MEMBERS':String(e.teamMin||2)+'–'+String(e.teamMax||6)+' MEMBERS'):'INDIVIDUAL';o.querySelector('.event-detail-grid').innerHTML=[['FORMAT',e.team?'TEAM EVENT':'INDIVIDUAL EVENT'],['TEAM SIZE',size],['FEE',Number(e.fee||0)?'₹'+Number(e.fee).toLocaleString('en-IN')+(e.key==='symposium-1'||e.key==='symposium-2'?' / ABSTRACT':e.key==='junior-quiz'?' / TEAM':''):'FREE'],['SUBMISSION',e.requires_abstract?'ABSTRACT REQUIRED':'EVENT ENTRY']].map(x=>'<div class="detail-stat"><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong></div>').join('');const notes=e.note?[e.note]:[];o.querySelector('.event-detail-points').innerHTML=[...(e.points||['Gmail and mobile verification','Registration confirmation']),...notes].map(x=>'<span><i>✦</i>'+esc(x)+'</span>').join('');o.classList.add('open');document.body.classList.add('overlay-lock')}
 
 function openEvent(key){
  current=events.find(e=>e.key===key);if(!current)return;
@@ -134,7 +134,7 @@ function openEvent(key){
 
 function addMember(){
  const list=$('teamList');
- if(list.children.length>=5){setFormStatus('Maximum 5 additional team members allowed.');return}
+ const maxExtra=Math.max(1,Number(current?.teamMax||6)-1);if(list.children.length>=maxExtra){setFormStatus('This event allows a maximum of '+(maxExtra+1)+' team members including you.');return}
  const n=list.children.length+1,row=document.createElement('div');
  row.className='team-member-row';
  row.innerHTML='<div class="verify-head"><span>TEAM MEMBER '+n+'</span><b>GMAIL + MOBILE</b></div><label>REGISTERED GMAIL<input class="member-email" type="email" placeholder="name@gmail.com" autocomplete="email"></label><label>REGISTERED MOBILE NUMBER<input class="member-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit registered mobile"></label><button class="portal-btn remove-member" type="button">REMOVE MEMBER</button>';
@@ -172,7 +172,8 @@ $('registrationForm').addEventListener('submit',async e=>{
   }
   if(current.team){
    const rows=[...document.querySelectorAll('.team-member-row')];
-   if(!rows.length)throw Error('ADD AT LEAST ONE TEAM MEMBER.');
+   const minExtra=Math.max(1,Number(current.teamMin||2)-1),maxExtra=Math.max(minExtra,Number(current.teamMax||6)-1);
+   if(rows.length<minExtra||rows.length>maxExtra)throw Error('This event requires '+current.teamMin+'–'+current.teamMax+' total team members including you. Add '+minExtra+'–'+maxExtra+' additional participant(s).');
    const seen=new Set([email]);
    for(const row of rows){
     const em=String(row.querySelector('.member-email').value||'').trim().toLowerCase(),mp=phone(row.querySelector('.member-phone').value);
