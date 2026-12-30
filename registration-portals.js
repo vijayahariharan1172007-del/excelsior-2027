@@ -265,7 +265,7 @@ $('registrationForm').addEventListener('submit',async e=>{
 async function openPayment(){
  const fee=Number(current.fee||0);
  if(fee<=0){try{await completeRegistration('');}catch(e){}return;}
- if(!paymentUpiId)throw Error('The event payment UPI ID is not configured. Please contact the registration team.');
+ if(!paymentUpiId){setFormStatus('The event payment UPI ID is not configured. Please contact the registration team.');return;}
  $('gateType').textContent=current.displayTitle||current.title;
  $('gateAmount').textContent='₹'+fee.toLocaleString('en-IN');
  $('gateNote').textContent=current.key==='symposium-1'||current.key==='symposium-2'?'₹100 per abstract submission. One payment per team abstract.':'Event registration payment. Complete UPI payment, then enter the transaction reference below.';
@@ -314,7 +314,7 @@ async function completeRegistration(utr=''){
 }
 $('continueToPortal').addEventListener('click',async()=>{
  const utr=$('gateUtr').value.trim();
- try{await completeRegistration(utr);}catch(e){}
+ try{await completeRegistration(utr);}catch(e){if(Number(current?.fee||0)>0)setGateStatus(e.message||'Unable to complete registration.');else setFormStatus(e.message||'Unable to complete registration.');}
 });
 
 
