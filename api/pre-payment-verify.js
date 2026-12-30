@@ -9,7 +9,7 @@ module.exports=async(req,res)=>{try{
  if(!access||access.masterId!==masterId||access.name!==name||access.phone!==phone)return fail(res,403,'Registration access verification expired. Please verify your Master ID again.');
  const m=await supabase.from('master_registrations').select('master_id,full_name,phone').eq('master_id',masterId).maybeSingle();
  if(!m.data||m.data.full_name!==name||m.data.phone!==phone)return fail(res,403,'Identity mismatch');
- const {error}=await supabase.from('master_registrations').update({pre_utr:utr,pre_payment_status:'submitted'}).eq('master_id',masterId);
+ const {error}=await supabase.from('master_registrations').update({pre_utr:utr,pre_payment_status:'submitted',pre_registration_status:'approved',pre_approved_at:new Date().toISOString(),pre_approved_by:'auto-approval: UTR submitted'}).eq('master_id',masterId);
  if(error)throw error;
  return ok(res,{ok:true,status:'pending'});
 }catch(e){console.error('pre-payment-verify',e);return fail(res,500,'Unable to record payment')}};
