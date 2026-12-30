@@ -14,6 +14,8 @@ module.exports=async(req,res)=>{try{
   const mailer=await getMailer();
   if(!mailer)return fail(res,503,'Gmail sender or App Password is missing. Configure both in Master Admin → Service Setup, or add GMAIL_SENDER and GMAIL_APP_PASSWORD to Netlify environment variables.');
   const sender=String(await getRuntimeSecret('gmail_sender',process.env.GMAIL_SENDER||'')).trim();
+  const signingSecret=String(await getRuntimeSecret('email_verification_secret',process.env.EMAIL_VERIFICATION_SECRET||'')).trim();
+  if(!signingSecret)return fail(res,503,'Email verification signing secret is missing. Set EMAIL_VERIFICATION_SECRET in Netlify or email_verification_secret in Master Admin → Service Setup.');
   const base=String(await getRuntimeSetting('public_base_url',process.env.PUBLIC_BASE_URL||'')).trim().replace(/\/$/,'');
   if(!base)return fail(res,503,'Public website URL is not configured. Set PUBLIC_BASE_URL in Netlify or public_base_url in Master Admin → Service Setup.');
   try{await mailer.verify();}catch(error){console.error('Gmail SMTP verification failed:',error?.code||'unknown',error?.message||'');return fail(res,503,mailFailure(error));}
