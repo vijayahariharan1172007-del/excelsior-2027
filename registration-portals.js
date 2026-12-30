@@ -19,7 +19,7 @@ const FALLBACK=[
  {key:'meme',serial:'05',title:'THE QUIP WARS',description:'Individual slogan writing competition on Community Medicine.',fee:0,team:false,requires_abstract:false,enabled:true},
  {key:'poster-slogan',serial:'06',title:'LOKI’D & LOADED',description:'Individual meme creation competition on Community Medicine.',fee:0,team:false,requires_abstract:false,enabled:true}
 ];
-let events=[...FALLBACK],current=null,auth=null;
+let events=[...FALLBACK],current=null,auth=null,paymentUpiId='';
 const phone=v=>String(v??'').replace(/\D/g,'').slice(-10);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function showSection(id){['identityGate','portalShell','paymentGate'].forEach(x=>$(x).hidden=x!==id)}
@@ -80,6 +80,7 @@ async function boot(){
  startSessionWatch();
  try{
   const state=await api('public-registration-state');
+  paymentUpiId=String(state.paymentUpiId||'').trim();
   const map=new Map((state.events||[]).map(x=>[x.key,x]));
   const live=ORDER.map(([key,serial,title])=>{
    const p=map.get(key);
@@ -97,22 +98,88 @@ async function boot(){
 function renderEventChoices(){
  $('identityGrid').innerHTML=events.map(e=>{
   const fee=Number(e.fee||0);
-  return '<div class="identity-card"><div class="choice-index">PORTAL '+esc(e.serial)+'</div><h3>'+esc(e.displayTitle||e.title)+'</h3><p>'+esc(e.description||'Register your Master ID for this event.')+'</p><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px"><span style="font:800 9px Orbitron;color:#d21e34">'+(fee?'₹'+fee:'FREE')+'</span><button class="portal-btn event-select" data-key="'+esc(e.key)+'" type="button">SELECT & CONTINUE →</button></div></div>';
+  const size=e.team?(e.teamMin===e.teamMax?String(e.teamMin)+' MEMBERS':String(e.teamMin||2)+'–'+String(e.teamMax||6)+' MEMBERS'):'INDIVIDUAL';
+  const feeLabel=fee?'₹'+fee.toLocaleString('en-IN')+(e.key==='symposium-1'||e.key==='symposium-2'?' / ABSTRACT':e.key==='junior-quiz'?' / TEAM':''):'FREE';
+  return '<article class="identity-card event-choice-card"><div class="choice-index">EVENT '+esc(e.serial)+'</div><h3>'+esc(e.displayTitle||e.title)+'</h3><div class="event-choice-meta"><span>'+esc(size)+'</span><b>'+esc(feeLabel)+'</b></div><button class="portal-btn event-select" data-key="'+esc(e.key)+'" type="button">VIEW DETAILS <span>→</span></button></article>';
  }).join('');
  document.querySelectorAll('.event-select').forEach(b=>b.addEventListener('click',()=>showEventDetails(b.dataset.key)));
 }
 
-
 let eventDetailOverlay=null;
-function ensureEventDetailOverlay(){if(eventDetailOverlay)return eventDetailOverlay;eventDetailOverlay=document.createElement('div');eventDetailOverlay.className='event-detail-overlay registration-event-overlay';eventDetailOverlay.innerHTML='<div class="event-detail-shell"><button class="event-detail-close" type="button">×</button><div class="event-detail-orbit"><span></span><i></i></div><div class="event-detail-body"><p class="event-detail-eyebrow"></p><h2></h2><p class="event-detail-subtitle"></p><div class="event-detail-rule"></div><p class="event-detail-description"></p><div class="event-detail-grid"></div><div class="event-detail-points"></div><div class="event-detail-actions"><button class="event-detail-cta" type="button">CONTINUE TO REGISTRATION <span>›</span></button><button class="event-detail-back" type="button">CLOSE</button></div></div></div>';document.body.appendChild(eventDetailOverlay);const close=()=>{eventDetailOverlay.classList.remove('open');document.body.classList.remove('overlay-lock')};eventDetailOverlay.querySelector('.event-detail-close').onclick=close;eventDetailOverlay.querySelector('.event-detail-back').onclick=close;eventDetailOverlay.addEventListener('click',e=>{if(e.target===eventDetailOverlay)close()});eventDetailOverlay.querySelector('.event-detail-cta').onclick=()=>{const key=eventDetailOverlay.dataset.key;close();openEvent(key)};return eventDetailOverlay}
-function showEventDetails(key){const e=events.find(x=>x.key===key);if(!e)return;const o=ensureEventDetailOverlay();o.dataset.key=key;o.style.setProperty('--detail-accent',e.accent||'#36aaff');o.querySelector('.event-detail-eyebrow').textContent='EVENT '+String(e.serial||'01').padStart(2,'0')+' // '+(e.displayTitle||e.title);o.querySelector('h2').textContent=e.displayTitle||e.title;o.querySelector('.event-detail-subtitle').textContent=e.subtitle||'Event registration portal';o.querySelector('.event-detail-description').textContent=e.description||'Register with your verified Master ID.';const size=e.team?(e.teamMin===e.teamMax?String(e.teamMin)+' MEMBERS':String(e.teamMin||2)+'–'+String(e.teamMax||6)+' MEMBERS'):'INDIVIDUAL';o.querySelector('.event-detail-grid').innerHTML=[['FORMAT',e.team?'TEAM EVENT':'INDIVIDUAL EVENT'],['TEAM SIZE',size],['FEE',Number(e.fee||0)?'₹'+Number(e.fee).toLocaleString('en-IN')+(e.key==='symposium-1'||e.key==='symposium-2'?' / ABSTRACT':e.key==='junior-quiz'?' / TEAM':''):'FREE'],['SUBMISSION',e.requires_abstract?'ABSTRACT REQUIRED':'EVENT ENTRY']].map(x=>'<div class="detail-stat"><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong></div>').join('');const notes=e.note?[e.note]:[];o.querySelector('.event-detail-points').innerHTML=[...(e.points||['Gmail and mobile verification','Registration confirmation']),...notes].map(x=>'<span><i>✦</i>'+esc(x)+'</span>').join('');o.classList.add('open');document.body.classList.add('overlay-lock')}
+function ensureEventDetailOverlay(){
+ if(eventDetailOverlay)return eventDetailOverlay;
+ eventDetailOverlay=document.createElement('div');
+ eventDetailOverlay.className='event-detail-overlay registration-event-overlay';
+ eventDetailOverlay.innerHTML='<div class="event-detail-shell" role="dialog" aria-modal="true" aria-label="Event details"><div class="event-detail-body"><div class="event-detail-brand"><span>EPISTEME</span><i></i><strong>EXCELSIOR’27</strong></div><button class="event-detail-close" type="button" aria-label="Close">×</button><p class="event-detail-eyebrow"></p><h2></h2><p class="event-detail-subtitle"></p><div class="event-detail-theme"><span>EVENT OVERVIEW</span><p class="event-detail-description"></p></div><div class="event-detail-grid"></div><div class="event-detail-eligibility"></div><div class="event-detail-points"></div><div class="event-detail-actions"><button class="event-detail-cta" type="button">CONTINUE TO REGISTRATION <span>→</span></button><button class="event-detail-back" type="button">CLOSE</button></div></div></div>';
+ document.body.appendChild(eventDetailOverlay);
+ const close=()=>{eventDetailOverlay.classList.remove('open');document.body.classList.remove('overlay-lock')};
+ eventDetailOverlay.querySelector('.event-detail-close').onclick=close;
+ eventDetailOverlay.querySelector('.event-detail-back').onclick=close;
+ eventDetailOverlay.addEventListener('click',e=>{if(e.target===eventDetailOverlay)close()});
+ eventDetailOverlay.querySelector('.event-detail-cta').onclick=()=>{const key=eventDetailOverlay.dataset.key;close();openEvent(key)};
+ return eventDetailOverlay;
+}
+function presentationForEvent(e){
+ const fee=Number(e.fee||0),key=e.key;
+ if(key==='symposium-1'||key==='symposium-2'){
+  return {
+   summary:key==='symposium-1'?'The Ripple Effect — how one disease disrupts other systems.':'From Anatomy to Intervention.',
+   details:[['FORMAT','Academic symposium'],['TEAM SIZE','4–6 members'],['REGISTRATION FEE','₹'+fee+' per abstract'],['SUBJECTS',key==='symposium-1'?'General Medicine • Paediatrics • Pathology':'General Surgery • Obstetrics & Gynaecology']],
+   eligibility:'II Year, III Year, Final Year Part 1 and Final Year Part 2 MBBS students. Inter-batch teams are permitted.',
+   notes:['One PDF abstract per team • Maximum 500 words.','Times New Roman, 14 pt • 1.5 line spacing.','Do not include participant names or contact details in the abstract.']
+  };
+ }
+ if(key==='junior-quiz'){
+  return {
+   summary:'The Domino Effect — one event setting off a chain reaction.',
+   details:[['FORMAT','Academic team challenge'],['TEAM SIZE','Exactly 3 members'],['PRELIMS','19 January 2027 • Online at VMCH'],['PRELIMS FEE','₹100 per team'],['FINALS','5 February 2027 • Lecture Hall 1'],['FINALS FEE','₹300 per qualified team']],
+   eligibility:'Open to 2nd Year through Final Year MBBS students. Inter-batch teams permitted; maximum one senior member from the 2022/2023 batch.',
+   notes:['Top 6 teams qualify for finals.','Finals fee applies only to qualified teams.']
+  };
+ }
+ if(key==='senior-quiz'){
+  return {
+   summary:'E-poster creation competition covering ENT and Ophthalmology.',
+   details:[['FORMAT','Individual'],['REGISTRATION FEE','FREE'],['SUBJECTS','ENT • Ophthalmology'],['SUBMISSION','Portrait • A4/PDF suggested']],
+   eligibility:'Second Year, Final Year Part 1 and Final Year Part 2 MBBS students. First Year students are not eligible.',
+   notes:['Maximum 10 MB upload size in this portal.','Posters must be original and scientifically accurate.']
+  };
+ }
+ if(key==='meme'){
+  return {
+   summary:'Slogan writing competition on Community Medicine.',
+   details:[['FORMAT','Individual'],['REGISTRATION FEE','FREE'],['SUBJECT','Community Medicine'],['WORD LIMIT','15–20 words'],['ENTRIES','Maximum 2 slogans']],
+   eligibility:'Second Year, Final Year Part 1 and Final Year Part 2 MBBS students. First Year students are not eligible.',
+   notes:['English or Tamil.','Original entries only; offensive or discriminatory language is prohibited.']
+  };
+ }
+ return {
+  summary:'Meme creation competition on Community Medicine.',
+  details:[['FORMAT','Individual'],['REGISTRATION FEE','FREE'],['SUBJECT','Community Medicine'],['ENTRIES','Maximum 2 per participant'],['SUBMISSION','Image / video / GIF format to be confirmed']],
+  eligibility:'Second Year, Final Year Part 1 and Final Year Part 2 MBBS students. First Year students are not eligible.',
+  notes:['Entries must be original and medically responsible.','Credit copyrighted material; no harassment or medical misinformation.']
+ };
+}
+function showEventDetails(key){
+ const e=events.find(x=>x.key===key);if(!e)return;
+ const o=ensureEventDetailOverlay(),view=presentationForEvent(e);
+ o.dataset.key=key;o.style.setProperty('--detail-accent',e.accent||'#2867df');
+ o.querySelector('.event-detail-eyebrow').textContent='EVENT '+String(e.serial||'01').padStart(2,'0')+' // EXCELSIOR’27';
+ o.querySelector('h2').textContent=e.displayTitle||e.title;
+ o.querySelector('.event-detail-subtitle').textContent=e.subtitle|| (e.team?'TEAM EVENT':'INDIVIDUAL EVENT');
+ o.querySelector('.event-detail-description').textContent=view.summary;
+ o.querySelector('.event-detail-grid').innerHTML=view.details.map(x=>'<div class="detail-stat"><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong></div>').join('');
+ o.querySelector('.event-detail-eligibility').innerHTML='<span>ELIGIBILITY</span><p>'+esc(view.eligibility)+'</p>';
+ o.querySelector('.event-detail-points').innerHTML=view.notes.map(x=>'<span><i>✓</i>'+esc(x)+'</span>').join('');
+ o.classList.add('open');document.body.classList.add('overlay-lock');
+}
 
 function openEvent(key){
  current=events.find(e=>e.key===key);if(!current)return;
  $('portalSerial').textContent=current.serial||'01';
  $('portalTitle').textContent=current.displayTitle||current.title;
  $('portalSubtitle').textContent=current.team?'TEAM EVENT • PARTICIPANT VERIFICATION':'EVENT REGISTRATION • PARTICIPANT VERIFICATION';
- $('portalDescription').textContent=current.description||'Your registered Gmail and mobile number are used for participant verification.';
+ $('portalDescription').textContent='Confirm the registered participant details and add the required team members to continue.';
  $('masterId').value=auth?.master?.masterId||'';$('registeredEmail').value=auth?.master?.email||'';$('mobile').value=auth?.master?.phone||'';
  const verified=!!auth?.accessToken&&!!auth?.master?.masterId;
  document.querySelectorAll('#registrationForm .verify-block').forEach(x=>x.hidden=verified);
@@ -124,7 +191,7 @@ function openEvent(key){
    : '';
  }
  $('teamFields').hidden=!current.team;
- $('abstractInfo').hidden=current.requires_abstract!==true;
+ $('abstractInfo').hidden=true;
  $('teamList').innerHTML='';
  if(current.team)addMember();
  setFormStatus('');
@@ -185,7 +252,7 @@ $('registrationForm').addEventListener('submit',async e=>{
    }
   }
   current.verifiedTeam=team;
-  openPayment();
+  await openPayment();
  }catch(err){
   const overlay=$('identityErrorOverlay'),msg=$('identityErrorText');
   if(overlay&&msg){msg.textContent=err.message||'The Master ID, Gmail or mobile number does not match.';overlay.hidden=false;setTimeout(()=>{overlay.hidden=true},1600)}
@@ -194,50 +261,60 @@ $('registrationForm').addEventListener('submit',async e=>{
 });
 
 
-function openPayment(){
+async function openPayment(){
  const fee=Number(current.fee||0);
- $('gateSerial').textContent='02';
- $('gateTitle').textContent=fee?'PAYMENT':'CONFIRM REGISTRATION';
+ if(fee<=0){await completeRegistration('');return;}
+ if(!paymentUpiId)throw Error('The event payment UPI ID is not configured. Please contact the registration team.');
  $('gateType').textContent=current.displayTitle||current.title;
- $('gateAmount').textContent=fee?'₹'+fee.toLocaleString('en-IN'):'FREE';
- $('gateNote').textContent=fee?(current.note||'Pay using the QR code and enter the transaction reference.'):'This event is free. No payment is required.';
- $('gatePaid').checked=false;$('gateUtr').value='';setGateStatus('');
- $('paidCheckWrap').hidden=!fee;$('utrWrap').hidden=!fee;
- const box=$('gateQr');box.replaceChildren();
- if(!fee)box.textContent='NO PAYMENT REQUIRED';
- else if(current.qr){
-  const img=new Image();img.alt='Payment QR';img.src=current.qr;
-  img.onload=()=>box.replaceChildren(img);img.onerror=()=>box.textContent='QR NOT AVAILABLE';
- }else box.textContent='PAYMENT QR NOT CONFIGURED';
+ $('gateAmount').textContent='₹'+fee.toLocaleString('en-IN');
+ $('gateNote').textContent=current.key==='symposium-1'||current.key==='symposium-2'?'₹100 per abstract submission. One payment per team abstract.':'Event registration payment. Complete UPI payment, then enter the transaction reference below.';
+ $('gateUtr').value='';setGateStatus('');
+ const payee='EPISTEME EXCELSIOR 27';
+ const note='EXCELSIOR27 '+current.key;
+ const params=new URLSearchParams({pa:paymentUpiId,pn:payee,am:fee.toFixed(2),cu:'INR',tn:note});
+ const upiUrl='upi://pay?'+params.toString();
+ const payNow=$('gatePayNow');payNow.href=upiUrl;payNow.setAttribute('aria-label','Pay ₹'+fee+' using UPI');
+ const qr=$('gateQr');qr.replaceChildren();
+ if(typeof QRCode==='function'){
+  new QRCode(qr,{text:upiUrl,width:190,height:190,colorDark:'#10235c',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+ }else{
+  qr.textContent='QR CODE COULD NOT LOAD. USE PAY NOW.';
+ }
  showSection('paymentGate');
 }
-
-$('continueToPortal').addEventListener('click',async()=>{
- const fee=Number(current.fee||0),utr=$('gateUtr').value.trim();
- if(fee&&!$('gatePaid').checked)return setGateStatus('CONFIRM PAYMENT FIRST');
- if(fee&&!/^[A-Za-z0-9\-/]{6,40}$/.test(utr))return setGateStatus('ENTER A VALID 6–40 CHARACTER UTR / TRANSACTION REFERENCE');
- const btn=$('continueToPortal');
- btn.disabled=true;setGateStatus('');$('creationOverlay').hidden=false;document.body.classList.add('creation-active');
- const timer=setInterval(()=>{
-  const s=$('creationStatus');
-  if(s.textContent.includes('VERIFYING'))s.textContent='SECURING EVENT REGISTRATION…';
-  else if(s.textContent.includes('SECURING'))s.textContent='SAVING PARTICIPANT TO EVENT…';
-  else s.textContent='FINALISING EVENT REGISTRATION…';
- },1600);
+async function completeRegistration(utr=''){
+ const fee=Number(current?.fee||0),btn=$('continueToPortal');
+ if(fee>0&&!/^[A-Za-z0-9\-/]{6,40}$/.test(String(utr||'').trim()))throw Error('Enter the 6–40 character UPI transaction reference / UTR.');
+ if(btn)btn.disabled=true;
+ setGateStatus('');
+ $('creationStatus').textContent='VERIFYING EVENT REGISTRATION…';
+ $('creationOverlay').hidden=false;document.body.classList.add('creation-active');
  try{
-  const created=await api('create-event-registration',{accessToken:auth.accessToken,masterId:auth.master.masterId,name:auth.master.name,phone:auth.master.phone,eventKey:current.key,utr:fee?utr:'',customFields:{},teamMembers:current.team?current.verifiedTeam||[]:[]});
-  clearInterval(timer);
-  $('creationStatus').textContent='REGISTRATION CONFIRMED • READY';
+  const created=await api('create-event-registration',{accessToken:auth.accessToken,masterId:auth.master.masterId,name:auth.master.name,phone:auth.master.phone,eventKey:current.key,utr:fee?String(utr).trim():'',customFields:{},teamMembers:current.team?current.verifiedTeam||[]:[]});
   $('successEvent').textContent=current.displayTitle||current.title;
-  $('successMessage').textContent='Your participant details have been successfully registered for '+(current.displayTitle||current.title)+'.';
+  $('successMessage').textContent=current.requires_abstract
+   ?'Your event registration has been received. Submit one PDF abstract per team using the button below.'
+   :'Your event registration has been received successfully. Keep your registered Gmail and mobile number for event updates.';
+  $('successTeamSummary').textContent=current.team?(String((current.verifiedTeam||[]).length+1)+' MEMBERS'):'INDIVIDUAL';
+  $('successFeeSummary').textContent=fee?'₹'+fee.toLocaleString('en-IN')+' · UTR SUBMITTED':'FREE';
   $('abstractButton').hidden=current.requires_abstract!==true;
+  $('abstractButton').textContent='SUBMIT ABSTRACT →';
   $('successOverlay').hidden=false;
+  $('creationStatus').textContent=created.abstractEligible?'REGISTRATION RECEIVED · ABSTRACT PENDING':'REGISTRATION RECEIVED';
  }catch(err){
-  clearInterval(timer);$('creationOverlay').hidden=true;document.body.classList.remove('creation-active');
-  setGateStatus(err.message||'Unable to complete event registration.');btn.disabled=false;return;
+  if(fee>0)setGateStatus(err.message||'Unable to complete event registration.');
+  else setFormStatus(err.message||'Unable to complete event registration.');
+  throw err;
+ }finally{
+  $('creationOverlay').hidden=true;document.body.classList.remove('creation-active');
+  if(btn)btn.disabled=false;
  }
- setTimeout(()=>{$('creationOverlay').hidden=true;document.body.classList.remove('creation-active');btn.disabled=false},450);
+}
+$('continueToPortal').addEventListener('click',async()=>{
+ const utr=$('gateUtr').value.trim();
+ try{await completeRegistration(utr);}catch(e){}
 });
+
 
 $('abstractButton').addEventListener('click',()=>location.href='abstract.html');
 $('closeSuccess').addEventListener('click',()=>{$('successOverlay').hidden=true;showSection('identityGate')});
