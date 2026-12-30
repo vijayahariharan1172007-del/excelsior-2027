@@ -15,8 +15,8 @@ const FALLBACK=[
  {key:'symposium-1',serial:'01',title:'THE CELESTIAL COUNCIL',description:'The Ripple Effect — General Medicine, Paediatrics and Pathology. Teams of 4–6.',fee:100,team:true,teamMin:4,teamMax:6,requires_abstract:true,enabled:true},
  {key:'symposium-2',serial:'02',title:'THE INCURSION CONCLAVE',description:'From Anatomy to Intervention — General Surgery and Obstetrics & Gynaecology. Teams of 4–6.',fee:100,team:true,teamMin:4,teamMax:6,requires_abstract:true,enabled:true},
  {key:'junior-quiz',serial:'03',title:'DR. STRANGE’S MINDSCAPE',description:'The Domino Effect academic team challenge. Exactly 3 members; prelims ₹100/team.',fee:100,team:true,teamMin:3,teamMax:3,requires_abstract:false,enabled:true},
- {key:'senior-quiz',serial:'04',title:'THE MYSTERIO EFFECT',description:'Individual e-poster creation competition covering ENT and Ophthalmology.',fee:0,team:false,requires_abstract:false,enabled:true},
- {key:'meme',serial:'05',title:'THE QUIP WARS',description:'Individual slogan writing competition on Community Medicine.',fee:0,team:false,requires_abstract:false,enabled:true},
+ {key:'senior-quiz',serial:'04',title:'THE MYSTERIO EFFECT',description:'Individual e-poster creation competition covering ENT and Ophthalmology.',fee:0,team:false,requires_abstract:true,enabled:true},
+ {key:'meme',serial:'05',title:'THE QUIP WARS',description:'Individual slogan writing competition on Community Medicine.',fee:0,team:false,requires_abstract:true,enabled:true},
  {key:'poster-slogan',serial:'06',title:'LOKI’D & LOADED',description:'Individual meme creation competition on Community Medicine.',fee:0,team:false,requires_abstract:false,enabled:true}
 ];
 let events=[...FALLBACK],current=null,auth=null,paymentUpiId='';
@@ -293,13 +293,14 @@ async function completeRegistration(utr=''){
  try{
   const created=await api('create-event-registration',{accessToken:auth.accessToken,masterId:auth.master.masterId,name:auth.master.name,phone:auth.master.phone,eventKey:current.key,utr:fee?String(utr).trim():'',customFields:{},teamMembers:current.team?current.verifiedTeam||[]:[]});
   $('successEvent').textContent=current.displayTitle||current.title;
-  $('successMessage').textContent=current.requires_abstract
-   ?'Your event registration has been received. Submit one PDF abstract per team using the button below.'
+  $('successMessage').textContent=current.key==='symposium-1'||current.key==='symposium-2'
+   ?'Your team registration has been received. Submit one PDF abstract per team using the button below.'
+   :current.requires_abstract?'Your event registration has been received. Upload your entry using the submission button below.'
    :'Your event registration has been received successfully. Keep your registered Gmail and mobile number for event updates.';
   $('successTeamSummary').textContent=current.team?(String((current.verifiedTeam||[]).length+1)+' MEMBERS'):'INDIVIDUAL';
   $('successFeeSummary').textContent=fee?'₹'+fee.toLocaleString('en-IN')+' · UTR SUBMITTED':'FREE';
   $('abstractButton').hidden=current.requires_abstract!==true;
-  $('abstractButton').textContent='SUBMIT ABSTRACT →';
+  $('abstractButton').textContent=current.key==='senior-quiz'?'SUBMIT E-POSTER →':current.key==='poster-slogan'?'SUBMIT MEME ENTRY →':'SUBMIT ABSTRACT →';
   $('successOverlay').hidden=false;
   $('creationStatus').textContent=created.abstractEligible?'REGISTRATION RECEIVED · ABSTRACT PENDING':'REGISTRATION RECEIVED';
  }catch(err){
