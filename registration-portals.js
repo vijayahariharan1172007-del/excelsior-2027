@@ -75,8 +75,7 @@ async function boot(){
   return;
  }
 
- renderEventChoices();
- $('loaderStatus').textContent='SELECT EVENT TO CONTINUE';
+ $('loaderStatus').textContent='LOADING EVENT FEES & PAYMENT SETTINGS…';
  startSessionWatch();
  try{
   const state=await api('public-registration-state');
@@ -90,7 +89,8 @@ async function boot(){
   renderEventChoices();
   $('loaderStatus').textContent='SELECT EVENT TO CONTINUE';
  }catch(e){
-  // Keep the six known portals usable even if the public-state endpoint is temporarily unavailable.
+  // Keep the known portals usable if the public-state endpoint is temporarily unavailable.
+  renderEventChoices();
   $('loaderStatus').textContent='SELECT EVENT TO CONTINUE';
  }
 }
