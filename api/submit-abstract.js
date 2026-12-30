@@ -69,8 +69,7 @@ module.exports=async(req,res)=>{
       const fileName=String(b.fileName||'').trim();
       const fileType=String(b.fileType||'').trim().toLowerCase();
       const fileSize=Number(b.fileSize||0);
-      // All file formats are accepted. Event-specific format guidance is advisory:
-      // Poster -> JPEG preferred; Slogan & Meme -> PDF preferred; Symposium -> PDF preferred.
+      // Event-specific file extensions are validated below; the upload limit is 10 MB.
       if(!fileName)return fail(res,400,'Submission file name is required');
       if(isSymposium(reg.event_key)&&!isPdf(fileName,fileType))return fail(res,400,'Symposium abstracts must be submitted as PDF files.');
       if(!isAllowedEventFile(reg.event_key,fileName))return fail(res,400,reg.event_key==='senior-quiz'?'E-poster entries must be PDF, JPG or PNG files.':'Meme entries must be JPG, PNG, GIF, MP4 or WEBM files.');
