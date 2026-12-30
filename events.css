@@ -134,3 +134,7 @@ body.overlay-lock{overflow:hidden}
 .event-detail-back:hover{background:rgba(255,255,255,.1)}
 @media(max-width:480px){.event-detail-overlay{padding:12px;align-items:center}.event-detail-shell{max-height:86dvh;border-radius:20px}.event-detail-body{padding:30px 18px 20px}.event-detail-close{right:12px;top:12px;width:36px;height:36px}.event-detail-eyebrow{font-size:.59rem}.event-detail-subtitle{font-size:.84rem}.event-detail-description{font-size:.84rem}.detail-stat{padding:12px 11px}.detail-stat span{font-size:.52rem}.detail-stat strong{font-size:.8rem}.event-detail-points{grid-template-columns:1fr 1fr;gap:7px}.event-detail-points>span{padding:10px;font-size:.7rem}.event-detail-actions{grid-template-columns:1fr}.event-detail-back{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.event-detail-overlay,.event-detail-shell,.event-detail-close,.event-detail-cta{transition:none!important}}
+
+/* Surprise Games uses a console emblem, not an Infinity Stone */
+.game-console-visual{display:grid;place-items:center}
+.game-console-icon{position:relative;z-index:2;display:grid;place-items:center;width:clamp(125px,24vw,230px);aspect-ratio:1;border-radius:28%;font-size:clamp(4rem,12vw,8rem);background:radial-gradient(circle at 35% 25%,rgba(143,255,163,.25),rgba(5,22,10,.94) 68%);border:1px solid rgba(143,255,163,.48);box-shadow:0 0 32px rgba(90,255,125,.22),inset 0 0 28px rgba(90,255,125,.12);filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
