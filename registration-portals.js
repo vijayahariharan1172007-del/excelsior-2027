@@ -12,8 +12,8 @@ const ORDER=[
  ['meme','05','THE QUIP WARS'],['poster-slogan','06','LOKI’D & LOADED'],['surprise-games','07','SURPRISE GAMES']
 ];
 const FALLBACK=[
- {key:'symposium-1',serial:'01',title:'THE CELESTIAL COUNCIL',description:'The Ripple Effect — General Medicine, Paediatrics and Pathology. Teams of 4–6.',fee:100,team:true,teamMin:4,teamMax:6,requires_abstract:true,enabled:true},
- {key:'symposium-2',serial:'02',title:'THE INCURSION CONCLAVE',description:'From Anatomy to Intervention — General Surgery and Obstetrics & Gynaecology. Teams of 4–6.',fee:100,team:true,teamMin:4,teamMax:6,requires_abstract:true,enabled:true},
+ {key:'symposium-1',serial:'01',title:'THE CELESTIAL COUNCIL',description:'The Ripple Effect — General Medicine, Paediatrics and Pathology. Exactly 4 members per team.',fee:100,team:true,teamMin:4,teamMax:4,requires_abstract:true,enabled:true},
+ {key:'symposium-2',serial:'02',title:'THE INCURSION CONCLAVE',description:'From Anatomy to Intervention — General Surgery and Obstetrics & Gynaecology. Exactly 4 members per team.',fee:100,team:true,teamMin:4,teamMax:4,requires_abstract:true,enabled:true},
  {key:'junior-quiz',serial:'03',title:'DR. STRANGE’S MINDSCAPE',description:'The Domino Effect academic team challenge. Exactly 3 members; prelims ₹100/team.',fee:100,team:true,teamMin:3,teamMax:3,requires_abstract:false,enabled:true},
  {key:'senior-quiz',serial:'04',title:'THE MYSTERIO EFFECT',description:'Individual e-poster creation competition covering ENT and Ophthalmology.',fee:0,team:false,requires_abstract:true,enabled:true},
  {key:'meme',serial:'05',title:'THE QUIP WARS',description:'Individual slogan writing competition on Community Medicine.',fee:0,team:false,requires_abstract:true,enabled:true},
@@ -85,8 +85,8 @@ async function boot(){
   const map=new Map((state.events||[]).map(x=>[x.key,x]));
   const live=ORDER.map(([key,serial,title])=>{
    const p=map.get(key);
-   return p?{...p,serial:String(p.serial||serial).padStart(2,'0'),displayTitle:title,...(key==='symposium-1'||key==='symposium-2'?{teamMin:4,teamMax:6}:key==='junior-quiz'?{teamMin:3,teamMax:3}:{teamMin:1,teamMax:1})}:null;
-  }).filter(Boolean).filter(x=>x.enabled!==false).filter(x=>x.key!=='surprise-games'||auth.master.year==='1st Year');
+   return p?{...p,serial:String(p.serial||serial).padStart(2,'0'),displayTitle:title,...(key==='symposium-1'||key==='symposium-2'?{teamMin:4,teamMax:4}:key==='junior-quiz'?{teamMin:3,teamMax:3}:{teamMin:1,teamMax:1})}:null;
+  }).filter(Boolean).filter(x=>x.enabled!==false);
   if(live.length) events=live;
   renderEventChoices();
   $('loaderStatus').textContent='SELECT EVENT TO CONTINUE';
@@ -98,10 +98,11 @@ async function boot(){
 }
 
 function renderEventChoices(){
- $('identityGrid').innerHTML=events.map(e=>{
+ const eligibleEvents=events.filter(e=>auth?.master?.year==='1st Year'?e.key==='surprise-games':e.key!=='surprise-games');
+ $('identityGrid').innerHTML=eligibleEvents.map(e=>{
   const fee=Number(e.fee||0);
   const size=e.team?(e.teamMin===e.teamMax?String(e.teamMin)+' MEMBERS':String(e.teamMin||2)+'–'+String(e.teamMax||6)+' MEMBERS'):'INDIVIDUAL';
-  const feeLabel=fee?'₹'+fee.toLocaleString('en-IN')+(e.key==='symposium-1'||e.key==='symposium-2'?' / ABSTRACT':e.key==='junior-quiz'?' / TEAM':''):'FREE';
+  const feeLabel=fee?'₹'+fee.toLocaleString('en-IN')+(e.key==='symposium-1'||e.key==='symposium-2'?' / TEAM':e.key==='junior-quiz'?' / TEAM':''):'FREE';
   return '<article class="identity-card event-choice-card"><div class="choice-index">EVENT '+esc(e.serial)+'</div><h3>'+esc(e.displayTitle||e.title)+'</h3><div class="event-choice-meta"><span>'+esc(size)+'</span><b>'+esc(feeLabel)+'</b></div><button class="portal-btn event-select" data-key="'+esc(e.key)+'" type="button">VIEW DETAILS <span>→</span></button></article>';
  }).join('');
  document.querySelectorAll('.event-select').forEach(b=>b.addEventListener('click',()=>showEventDetails(b.dataset.key)));
@@ -126,7 +127,7 @@ function presentationForEvent(e){
  if(key==='symposium-1'||key==='symposium-2'){
   return {
    summary:key==='symposium-1'?'The Ripple Effect — how one disease disrupts other systems.':'From Anatomy to Intervention.',
-   details:[['FORMAT','Academic symposium'],['TEAM SIZE','4–6 members'],['REGISTRATION FEE','₹'+fee+' per abstract'],['SUBJECTS',key==='symposium-1'?'General Medicine • Paediatrics • Pathology':'General Surgery • Obstetrics & Gynaecology']],
+   details:[['FORMAT','Academic symposium'],['TEAM SIZE','Exactly 4 members'],['REGISTRATION FEE','₹'+fee+' per team'],['SUBJECTS',key==='symposium-1'?'General Medicine • Paediatrics • Pathology':'General Surgery • Obstetrics & Gynaecology']],
    eligibility:'II Year, III Year, Final Year Part 1 and Final Year Part 2 MBBS students. Inter-batch teams are permitted.',
    notes:['One PDF abstract per team • Maximum 500 words.','Times New Roman, 14 pt • 1.5 line spacing.','Do not include participant names or contact details in the abstract.']
   };
@@ -243,7 +244,7 @@ $('registrationForm').addEventListener('submit',async e=>{
   if(current.team){
    const rows=[...document.querySelectorAll('.team-member-row')];
    const minExtra=Math.max(1,Number(current.teamMin||2)-1),maxExtra=Math.max(minExtra,Number(current.teamMax||6)-1);
-   if(rows.length<minExtra||rows.length>maxExtra)throw Error('This event requires '+current.teamMin+'–'+current.teamMax+' total team members including you. Add '+minExtra+'–'+maxExtra+' additional participant(s).');
+   if(rows.length<minExtra||rows.length>maxExtra)throw Error('This event requires exactly '+current.teamMin+' total team members including you. Add '+minExtra+'–'+maxExtra+' additional participant(s).');
    const seen=new Set([email]);
    for(const row of rows){
     const em=String(row.querySelector('.member-email').value||'').trim().toLowerCase(),mp=phone(row.querySelector('.member-phone').value);
@@ -270,7 +271,7 @@ async function openPayment(){
  if(!paymentUpiId){setFormStatus('The event payment UPI ID is not configured. Please contact the registration team.');return;}
  $('gateType').textContent=current.displayTitle||current.title;
  $('gateAmount').textContent='₹'+fee.toLocaleString('en-IN');
- $('gateNote').textContent=current.key==='symposium-1'||current.key==='symposium-2'?'₹100 per abstract submission. One abstract per team.':current.key==='junior-quiz'?'Prelims fee: ₹100 per team. The ₹300 finals fee applies only to the top 6 qualifying teams and is collected separately.':'Complete the UPI payment, then enter the transaction reference below.';
+ $('gateNote').textContent=current.key==='symposium-1'||current.key==='symposium-2'?'₹100 per team registration. One abstract per team.':current.key==='junior-quiz'?'Prelims fee: ₹100 per team. The ₹300 finals fee applies only to the top 6 qualifying teams and is collected separately.':'Complete the UPI payment, then enter the transaction reference below.';
  $('gateUtr').value='';setGateStatus('');
  const payee='EPISTEME EXCELSIOR 27';
  const note='EXCELSIOR27 '+current.key;
