@@ -36,6 +36,8 @@ module.exports=async(req,res)=>{try{
  const m=await supabase.from('master_registrations').select('*').eq('master_id',id).maybeSingle();if(!m.data||m.data.full_name!==name||digits(m.data.phone)!==phone)return fail(res,403,'Identity verification failed');
  const p=await supabase.from('registration_portals').select('*').eq('key',eventKey).eq('enabled',true).maybeSingle();if(!p.data)return fail(res,404,'Registration portal unavailable');
  if(eventKey==='pre-registration')return fail(res,400,'Use the pre-registration portal for Master ID creation.');
+ if(eventKey==='surprise-games'&&String(m.data.year||'').trim()!=='1st Year')return fail(res,403,'SURPRISE GAMES registration is free but available only to First Year MBBS students.');
+ if(eventKey==='surprise-games'&&Number(p.data.fee||0)!==0)return fail(res,409,'SURPRISE GAMES must remain free of charge.');
  const abstractRequested=String(customFields.abstract_submission_requested||'').toLowerCase()==='true';
  const abstractEligible=p.data.requires_abstract===true||abstractRequested;
  if(p.data.fee>0){if(!/^[A-Za-z0-9\-\/]{6,40}$/.test(utr))return fail(res,400,'Enter a valid 6–40 character payment UTR / transaction reference');const sameUtr=await supabase.from('event_registrations').select('id').eq('utr',utr).limit(1);if(sameUtr.error)throw sameUtr.error;if(sameUtr.data?.length)return fail(res,409,'This payment UTR has already been submitted. Please check the transaction reference.');}
