@@ -6,7 +6,7 @@ const fallbackSubmissionEvent=(eventKey,eventTitle)=>{
 };
 const isSymposium=eventKey=>['symposium-1','symposium-2'].includes(String(eventKey||'').toLowerCase());
 const isPdf=(fileName,fileType)=>String(fileName||'').toLowerCase().endsWith('.pdf')&&(!fileType||String(fileType).toLowerCase()==='application/pdf');
-const ext=name=>(String(name||'').toLowerCase().match(/\\.([a-z0-9]+)$/)||[])[1]||'';
+const ext=name=>(String(name||'').toLowerCase().match(/\.([a-z0-9]+)$/)||[])[1]||'';
 const isAllowedEventFile=(eventKey,fileName)=>{const e=ext(fileName);if(eventKey==='senior-quiz')return ['pdf','jpg','jpeg','png'].includes(e);if(eventKey==='poster-slogan')return ['jpg','jpeg','png','gif','mp4','webm'].includes(e);return true;};
 
 async function getEligibleRegistrations(masterId){
