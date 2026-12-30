@@ -417,3 +417,6 @@
  .event-success-summary small{font-size:.43rem}
  .event-success-summary strong{font-size:.58rem}
 }
+
+.event-payment-card{clip-path:none!important;}
+.event-payment-card:before,.event-payment-card:after{display:none!important;}
