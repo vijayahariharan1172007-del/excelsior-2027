@@ -268,7 +268,7 @@ async function openPayment(){
  if(!paymentUpiId){setFormStatus('The event payment UPI ID is not configured. Please contact the registration team.');return;}
  $('gateType').textContent=current.displayTitle||current.title;
  $('gateAmount').textContent='₹'+fee.toLocaleString('en-IN');
- $('gateNote').textContent=current.key==='symposium-1'||current.key==='symposium-2'?'₹100 per abstract submission. One payment per team abstract.':'Event registration payment. Complete UPI payment, then enter the transaction reference below.';
+ $('gateNote').textContent=current.key==='symposium-1'||current.key==='symposium-2'?'₹100 per abstract submission. One abstract per team.':current.key==='junior-quiz'?'Prelims fee: ₹100 per team. The ₹300 finals fee applies only to the top 6 qualifying teams and is collected separately.':'Complete the UPI payment, then enter the transaction reference below.';
  $('gateUtr').value='';setGateStatus('');
  const payee='EPISTEME EXCELSIOR 27';
  const note='EXCELSIOR27 '+current.key;
