@@ -14,13 +14,13 @@ module.exports=async(req,res)=>{
 
     const admin=await supabase.from('admin_accounts')
       .select('email,enabled')
-      .eq('email',String(user.email).trim().toLowerCase())
+      .ilike('email',String(user.email).trim().toLowerCase())
       .eq('enabled',true)
       .maybeSingle();
     if(admin.error)throw admin.error;
     if(!admin.data)return fail(res,403,'This account is not authorised to scan EXCELSIOR QR codes.');
 
-    const token=String(req.body?.token||'').trim().toUpperCase();
+    const token=String(req.body?.token||'').trim().toLowerCase();
     if(!/^[A-F0-9]{48}$/.test(token))return fail(res,400,'Invalid QR secret key.');
 
     const credential=await supabase.from('qr_credentials')
