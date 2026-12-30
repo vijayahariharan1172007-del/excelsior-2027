@@ -1,5 +1,5 @@
 /*
- * EXCELSIOR'26 EVENT PORTAL
+ * EXCELSIOR'27 EVENT PORTAL
  *
  * EDIT EVENT OVERLAYS HERE.
  * Each key matches the data-event value in events.html.
@@ -14,7 +14,7 @@ const EVENT_OVERLAYS = {
   'MEME & SLOGAN': {accent:'#ff3e3e',eyebrow:'ONLINE COMPETITION 02',title:'THE QUIP WARS',subtitle:'Slogan writing competition.',description:'Communicate important public-health messages through short, memorable and meaningful slogans on Community Medicine. Individual participation only. First Year MBBS students are not eligible.',details:[['FORMAT','Individual'],['FEE','FREE'],['SUBJECT','Community Medicine'],['ELIGIBILITY','2nd Year • Final Year Part 1/2'],['WORD LIMIT','15–20 words per slogan'],['ENTRIES','Maximum 2 slogans']],points:['English or Tamil','Original and relevant slogans only','Offensive or discriminatory language is prohibited'],ctaText:'REGISTER FOR EVENT',ctaLink:'already-registered.html?return=registration-portals.html'},
   'POSTER': {accent:'#ff9f25',eyebrow:'ONLINE COMPETITION 03',title:'LOKI’D & LOADED',subtitle:'Meme creation competition.',description:'Promote public-health awareness through humour, creativity and relatable medical memes on Community Medicine. Individual participation only. First Year MBBS students are not eligible.',details:[['FORMAT','Individual'],['FEE','FREE'],['SUBJECT','Community Medicine'],['ELIGIBILITY','2nd Year • Final Year Part 1/2'],['ENTRIES','Maximum 2 per participant'],['CONTENT','Original • Responsible • Relevant']],points:['Credit copyrighted material appropriately','No bullying, harassment or discriminatory content','Medical misinformation is not permitted'],ctaText:'REGISTER FOR EVENT',ctaLink:'already-registered.html?return=registration-portals.html'},
   'SURPRISE GAMES': {accent:'#8dff9a',eyebrow:'ACADEMIC GAMES',title:'SURPRISE GAMES',subtitle:'A series of fun activities exclusively for First Year MBBS students.',description:'Join the EXCELSIOR’27 academic games at Velammal Medical College. The brochure lists a prize pool of ₹12,000+.',details:[['FORMAT','Academic games'],['ELIGIBILITY','First Year MBBS only'],['DATE','28 January 2027'],['VENUE','Velammal Medical College'],['PRIZE POOL','₹12,000+']],points:['Open exclusively to First Year MBBS students','For queries, contact the EXCELSIOR coordinators'],ctaText:'CONTACT COORDINATORS',ctaLink:'contact.html'}
-};;
+};
 
 const sections = [...document.querySelectorAll('.event-section')];
 const observer = new IntersectionObserver(entries => entries.forEach(entry => {
