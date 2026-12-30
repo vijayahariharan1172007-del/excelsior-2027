@@ -8,7 +8,7 @@ async function sendEventConfirmation(recipients,{eventTitle,eventKey,fee,abstrac
  let mailer;
  try{mailer=await getMailer();}catch(e){console.error('Event confirmation mailer setup failed:',e?.message||e);return {sent:0,failed:unique.length,reason:'Gmail sender configuration could not be loaded.'};}
  if(!mailer)return {sent:0,failed:unique.length,reason:'Gmail sender or App Password is not configured.'};
- const sender=String(await getRuntimeSecret('gmail_sender',process.env.GMAIL_SENDER||'')).trim();
+ let sender='';try{sender=String(await getRuntimeSecret('gmail_sender',process.env.GMAIL_SENDER||'')).trim();}catch(e){console.error('Gmail sender lookup failed:',e?.message||e);return {sent:0,failed:unique.length,reason:'Gmail sender settings could not be read.'};}
  if(!sender)return {sent:0,failed:unique.length,reason:'Gmail sender address is missing.'};
  try{await mailer.verify();}catch(e){console.error('Event confirmation Gmail verification failed:',e?.code||'unknown',e?.message||'');return {sent:0,failed:unique.length,reason:e?.code==='EAUTH'?'Gmail rejected the sender credentials. Check the App Password.':'Gmail SMTP connection failed.'};}
  let sent=0,failed=0,reason='';
