@@ -384,3 +384,33 @@ body.overlay-lock{overflow:hidden}.registration-event-overlay{position:fixed;ins
 .success-actions button span{margin-left:6px;font-size:15px}
 .success-footer{margin:14px 0 0!important;color:#a0a9bb!important;font:700 7px/1 Orbitron,sans-serif!important;letter-spacing:.16em}
 @media(max-width:480px){.success-card.master-success{padding:24px 16px 17px!important;border-radius:20px!important}.success-summary{gap:3px;padding:9px 5px}.success-summary span{font-size:6px}.success-summary strong{font-size:13px}.success-card.master-success .master-code-note{font-size:9px!important}}
+
+
+/* EXCELSIOR'27 — larger, readable Master Registration confirmation */
+.success-card.master-success{width:min(700px,96vw)!important;max-height:94dvh!important;padding:clamp(30px,5vw,52px)!important;border-radius:30px!important}
+.success-card.master-success .success-topline{margin-bottom:20px!important}
+.success-card.master-success .success-check{width:58px;height:58px;font-size:30px}
+.success-card.master-success .success-badge{font-size:.62rem;padding:10px 14px}
+.success-card.master-success .success-eyebrow{font-size:.68rem!important;letter-spacing:.19em}
+.success-card.master-success .success-heading{font-size:clamp(2.6rem,8vw,4.1rem)!important;line-height:1!important}
+.success-card.master-success .success-name{font-size:1rem!important;line-height:1.5!important;margin:18px 0!important}
+.success-card.master-success .success-summary{gap:12px;margin:22px 0;padding:16px;border-radius:18px}
+.success-card.master-success .success-summary span{font-size:.58rem!important;letter-spacing:.09em}
+.success-card.master-success .success-summary strong{font-size:clamp(1rem,3vw,1.35rem)!important}
+.success-card.master-success .success-summary .success-confirmed{font-size:.85rem!important}
+.success-card.master-success .master-code-note{max-width:540px;font-size:.84rem!important;line-height:1.75!important;margin:18px auto 22px!important}
+.success-card.master-success .success-next{padding:19px 20px;margin-bottom:22px;border-radius:17px}
+.success-card.master-success .success-next-title{font-size:.62rem!important}
+.success-card.master-success .success-next li{font-size:.76rem!important;line-height:1.6!important;gap:12px}
+.success-card.master-success .success-next li b{font-size:.63rem!important;flex-basis:30px}
+.success-card.master-success .success-actions button{min-height:58px;font-size:.69rem!important}
+.success-card.master-success .success-footer{font-size:.56rem!important;margin-top:18px!important}
+@media(max-width:480px){
+ .success-card.master-success{width:95vw!important;max-height:92dvh!important;padding:29px 17px 22px!important;border-radius:24px!important}
+ .success-card.master-success .success-heading{font-size:clamp(2.2rem,11vw,3.2rem)!important}
+ .success-card.master-success .success-summary{gap:5px;padding:12px 6px}
+ .success-card.master-success .success-summary span{font-size:.44rem!important}
+ .success-card.master-success .success-summary strong{font-size:.88rem!important}
+ .success-card.master-success .master-code-note{font-size:.76rem!important}
+ .success-card.master-success .success-next li{font-size:.7rem!important}
+}
