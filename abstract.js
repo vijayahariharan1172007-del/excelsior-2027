@@ -34,7 +34,7 @@
    const fileInput=$('submissionFile');
    const isPoster=String(e.eventKey)==='senior-quiz';
    const isMeme=String(e.eventKey)==='poster-slogan';
-   fileInput.accept=isPoster?'.pdf,application/pdf,image/*':isMeme?'image/*,.gif,video/mp4,video/webm':' .pdf,application/pdf';
+   fileInput.accept=isPoster?'.pdf,application/pdf,image/*':isMeme?'image/*,.gif,video/mp4,video/webm':'.pdf,application/pdf';
    $('abstractShell').querySelector('.abstract-file-note').textContent=isPoster?'Upload your e-poster. PDF is suggested; an image file may also be submitted. Maximum file size: 10 MB.':isMeme?'Upload your original meme entry as an image, GIF or supported video. Maximum file size: 10 MB.':'Upload your symposium abstract as a PDF. Maximum file size: 10 MB.';
    $('submitAbstract').textContent=isPoster?'UPLOAD E-POSTER →':isMeme?'UPLOAD MEME ENTRY →':'UPLOAD ABSTRACT →';
    fileInput.disabled=disabled;$('submitAbstract').disabled=disabled;setStage('editor');}
