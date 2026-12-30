@@ -179,7 +179,8 @@ function openEvent(key){
  $('portalSerial').textContent=current.serial||'01';
  $('portalTitle').textContent=current.displayTitle||current.title;
  $('portalSubtitle').textContent=current.team?'TEAM EVENT • PARTICIPANT VERIFICATION':'EVENT REGISTRATION • PARTICIPANT VERIFICATION';
- $('portalDescription').textContent='Confirm the registered participant details and add the required team members to continue.';
+ $('portalDescription').textContent='Confirm participant details and add the required team members to continue.';
+ $('submitBtn').querySelector('span').textContent=Number(current.fee||0)>0?'CONTINUE TO PAYMENT →':'COMPLETE EVENT REGISTRATION →';
  $('masterId').value=auth?.master?.masterId||'';$('registeredEmail').value=auth?.master?.email||'';$('mobile').value=auth?.master?.phone||'';
  const verified=!!auth?.accessToken&&!!auth?.master?.masterId;
  document.querySelectorAll('#registrationForm .verify-block').forEach(x=>x.hidden=verified);
@@ -263,7 +264,7 @@ $('registrationForm').addEventListener('submit',async e=>{
 
 async function openPayment(){
  const fee=Number(current.fee||0);
- if(fee<=0){await completeRegistration('');return;}
+ if(fee<=0){try{await completeRegistration('');}catch(e){}return;}
  if(!paymentUpiId)throw Error('The event payment UPI ID is not configured. Please contact the registration team.');
  $('gateType').textContent=current.displayTitle||current.title;
  $('gateAmount').textContent='₹'+fee.toLocaleString('en-IN');
@@ -316,8 +317,8 @@ $('continueToPortal').addEventListener('click',async()=>{
 });
 
 
-$('abstractButton').addEventListener('click',()=>location.href='abstract.html');
-$('closeSuccess').addEventListener('click',()=>{$('successOverlay').hidden=true;showSection('identityGate')});
+$('abstractButton').addEventListener('click',()=>location.href='abstract.html?eventKey='+encodeURIComponent(current?.key||''));
+$('closeSuccess').addEventListener('click',()=>{$('successOverlay').hidden=true;current=null;showSection('identityGate')});
 
 const jarvisBtn=$('jarvisBtn'),panel=$('jarvisPanel'),jarvisClose=$('jarvisClose');
 const routes={HOME:'site.html',REGISTRATIONS:'registration.html',PROFILE:'profile.html','BROCHURE':'general-rules.html',CONTACTS:'contact.html'};
