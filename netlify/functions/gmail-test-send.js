@@ -1,0 +1,1 @@
+const {invokeVercel}=require('../adapter');const handler=require('../../api/gmail-test-send');exports.handler=(event)=>invokeVercel(handler,event);
