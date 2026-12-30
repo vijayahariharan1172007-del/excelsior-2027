@@ -42,22 +42,27 @@ async function inspectParticipants(people){
  return {results,newCount,total:newCount*FEE_PER_PERSON};
 }
 async function sendConfirmations(people,mailer){
- if(!mailer)return 0;
- const sender=await getRuntimeSecret('gmail_sender',process.env.GMAIL_SENDER||'');
- if(!sender)return 0;
- let sent=0;
+ if(!mailer)return {sent:0,failed:people.length,reason:'Gmail sender or App Password is not configured.'};
+ const sender=String(await getRuntimeSecret('gmail_sender',process.env.GMAIL_SENDER||'')).trim();
+ if(!sender)return {sent:0,failed:people.length,reason:'Gmail sender address is missing.'};
+ try{await mailer.verify();}catch(e){
+  console.error('Gmail SMTP verification failed:',e?.code||'unknown',e?.message||'');
+  const reason=e?.code==='EAUTH'?'Gmail rejected the sender credentials. Check the Gmail App Password.':'Gmail SMTP connection failed. Check the sender settings.';
+  return {sent:0,failed:people.length,reason};
+ }
+ let sent=0,failed=0,reason='';
  for(const p of people){
   try{
    await mailer.sendMail({
     from:`EXCELSIOR'26 Registration <${sender}>`,
     to:p.email,
     subject:"EXCELSIOR'26 — Pre-registration successful",
-    text:"Hello "+p.name+",\n\nYour EXCELSIOR'26 pre-registration has been successfully completed.\nUse this registered Gmail address and mobile number to access event registration and your participant profile.\n\nThank you.",
-    html:'<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:26px;background:#0b1010;color:#f5fff7"><h1 style="color:#8cff9e">EXCELSIOR\'26</h1><h2>Pre-registration successful</h2><p>Hello '+esc(p.name)+',</p><p>Your EXCELSIOR\'26 pre-registration has been successfully completed.</p><p>Use this registered Gmail address and mobile number to access event registration and your participant profile.</p><p style="color:#9eaaa0">Thank you for registering.</p></div>'
+    text:"Hello "+p.name+",\\n\\nYour EXCELSIOR'26 pre-registration has been successfully completed.\\nUse this registered Gmail address and mobile number to access event registration and your participant profile.\\n\\nThank you.",
+    html:'<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:26px;background:#0b1010;color:#f5fff7"><h1 style="color:#8cff9e">EXCELSIOR\\'26</h1><h2>Pre-registration successful</h2><p>Hello '+esc(p.name)+',</p><p>Your EXCELSIOR\\'26 pre-registration has been successfully completed.</p><p>Use this registered Gmail address and mobile number to access event registration and your participant profile.</p><p style="color:#9eaaa0">Thank you for registering.</p></div>'
    });sent++;
-  }catch(e){console.error('group pre-registration email failed',p.email,e?.message||e)}
+  }catch(e){failed++;reason=e?.code==='EAUTH'?'Gmail rejected the sender credentials. Check the Gmail App Password.':'Gmail could not deliver one or more confirmation emails.';console.error('group pre-registration email failed',p.email,e?.code||'unknown',e?.message||'')}
  }
- return sent;
+ return {sent,failed,reason};
 }
 module.exports=async(req,res)=>{
  try{
@@ -94,8 +99,8 @@ module.exports=async(req,res)=>{
   }
   const registeredPeople=people.map((p,i)=>({...p,masterId:newIds.get(p.email)||inspected.results[i].masterId}));
   const mailer=await getMailer();
-  const emailSentCount=await sendConfirmations(registeredPeople,mailer);
-  return ok(res,{ok:true,registeredCount:people.length,newCount:newPeople.length,existingCount:people.length-newPeople.length,emailSentCount,feePaid:inspected.total,registrationComplete:true});
+  const emailResult=await sendConfirmations(registeredPeople,mailer);
+  return ok(res,{ok:true,registeredCount:people.length,newCount:newPeople.length,existingCount:people.length-newPeople.length,emailSentCount:emailResult.sent,emailFailedCount:emailResult.failed,emailFailureReason:emailResult.reason||null,feePaid:inspected.total,registrationComplete:true});
  }catch(e){
   console.error('register-master-group',e);
   return fail(res,e.status||500,e.status?e.message:'Unable to complete group pre-registration.');
