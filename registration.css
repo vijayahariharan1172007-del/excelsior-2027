@@ -419,3 +419,34 @@ body.overlay-lock{overflow:hidden}.registration-event-overlay{position:fixed;ins
 /* Restore the light portal backdrop; the old vignette was darkening the full page. */
 .portal-ref-body{background:#f7f9ff!important;color:var(--p-ink,#15214d)!important}
 .portal-ref-body .vignette{display:none!important}
+
+
+/* V36 — restore the original light styling for verified-session and group member cards. */
+.registration-warning{
+  background:linear-gradient(135deg,#ffffff 0%,#f4f7ff 100%)!important;
+  border:1px solid #c5d0ea!important;
+  color:#15214d!important;
+  box-shadow:0 10px 28px rgba(30,52,111,.09)!important;
+}
+.registration-warning strong{color:#16864b!important}
+.registration-warning span{color:#56627e!important}
+.participant-card{
+  background:rgba(255,255,255,.96)!important;
+  border:1px solid #c5d0ea!important;
+  border-radius:16px!important;
+  box-shadow:0 10px 28px rgba(30,52,111,.08)!important;
+}
+.participant-card-head{color:#173fbe!important}
+.participant-card-head span{color:#c7192d!important}
+.participant-card-head button{
+  border-color:#d5dff2!important;
+  background:#f7f9ff!important;
+  color:#c7192d!important;
+}
+.participant-card label{color:#294287!important}
+.participant-card input,.participant-card select{
+  border:1px solid #b8c6e8!important;
+  background:#fff!important;
+  color:#17244d!important;
+}
+.participant-card input::placeholder{color:#77829b!important}
