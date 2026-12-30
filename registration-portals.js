@@ -83,7 +83,7 @@ async function boot(){
   const map=new Map((state.events||[]).map(x=>[x.key,x]));
   const live=ORDER.map(([key,serial,title])=>{
    const p=map.get(key);
-   return p?{...p,serial:String(p.serial||serial).padStart(2,'0'),displayTitle:title}:null;
+   return p?{...p,serial:String(p.serial||serial).padStart(2,'0'),displayTitle:title,...(key==='symposium-1'||key==='symposium-2'?{teamMin:4,teamMax:6}:key==='junior-quiz'?{teamMin:3,teamMax:3}:{teamMin:1,teamMax:1})}:null;
   }).filter(Boolean).filter(x=>x.enabled!==false);
   if(live.length) events=live;
   renderEventChoices();
