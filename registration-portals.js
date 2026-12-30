@@ -9,7 +9,7 @@ const api=async(path,body={})=>{
 const ORDER=[
  ['symposium-1','01','THE CELESTIAL COUNCIL'],['symposium-2','02','THE INCURSION CONCLAVE'],
  ['junior-quiz','03','DR. STRANGE’S MINDSCAPE'],['senior-quiz','04','THE MYSTERIO EFFECT'],
- ['meme','05','THE QUIP WARS'],['poster-slogan','06','LOKI’D & LOADED']
+ ['meme','05','THE QUIP WARS'],['poster-slogan','06','LOKI’D & LOADED'],['surprise-games','07','SURPRISE GAMES']
 ];
 const FALLBACK=[
  {key:'symposium-1',serial:'01',title:'THE CELESTIAL COUNCIL',description:'The Ripple Effect — General Medicine, Paediatrics and Pathology. Teams of 4–6.',fee:100,team:true,teamMin:4,teamMax:6,requires_abstract:true,enabled:true},
@@ -17,7 +17,8 @@ const FALLBACK=[
  {key:'junior-quiz',serial:'03',title:'DR. STRANGE’S MINDSCAPE',description:'The Domino Effect academic team challenge. Exactly 3 members; prelims ₹100/team.',fee:100,team:true,teamMin:3,teamMax:3,requires_abstract:false,enabled:true},
  {key:'senior-quiz',serial:'04',title:'THE MYSTERIO EFFECT',description:'Individual e-poster creation competition covering ENT and Ophthalmology.',fee:0,team:false,requires_abstract:true,enabled:true},
  {key:'meme',serial:'05',title:'THE QUIP WARS',description:'Individual slogan writing competition on Community Medicine.',fee:0,team:false,requires_abstract:true,enabled:true},
- {key:'poster-slogan',serial:'06',title:'LOKI’D & LOADED',description:'Individual meme creation competition on Community Medicine.',fee:0,team:false,requires_abstract:false,enabled:true}
+ {key:'poster-slogan',serial:'06',title:'LOKI’D & LOADED',description:'Individual meme creation competition on Community Medicine.',fee:0,team:false,requires_abstract:false,enabled:true},
+ {key:'surprise-games',serial:'07',title:'SURPRISE GAMES',description:'Free academic games exclusively for First Year MBBS students.',fee:0,team:false,teamMin:1,teamMax:1,requires_abstract:false,enabled:true}
 ];
 let events=[...FALLBACK],current=null,auth=null,paymentUpiId='';
 const phone=v=>String(v??'').replace(/\D/g,'').slice(-10);
@@ -35,10 +36,11 @@ async function validateExistingSession(){
    localStorage.removeItem('exc_portal_access');
    return false;
   }
+  if(saved.master?.masterId&&Date.now()-Number(saved.validatedAt||0)<120000){auth={accessToken:saved.accessToken,master:saved.master,sessionExpiresAt:Number(saved.expiresAt)};return true;}
   const r=await api('user-access',{action:'validate_session',accessToken:saved.accessToken});
   if(!r.sessionValid||!r.master?.masterId)throw Error('SESSION_INVALID');
   auth={accessToken:saved.accessToken,master:r.master,sessionExpiresAt:Number(r.sessionExpiresAt||saved.expiresAt)};
-  localStorage.setItem('exc_portal_access',JSON.stringify({accessToken:auth.accessToken,master:auth.master,expiresAt:auth.sessionExpiresAt}));
+  localStorage.setItem('exc_portal_access',JSON.stringify({accessToken:auth.accessToken,master:auth.master,expiresAt:auth.sessionExpiresAt,validatedAt:Date.now()}));
   return true;
  }catch(e){
   localStorage.removeItem('exc_portal_access');
@@ -58,7 +60,7 @@ function startSessionWatch(){
    alert('Your participant verification session has expired. Please verify again to continue.');
    window.location.replace('already-registered.html?return=registration-portals.html');
   }
- },15000);
+ },60000);
 }
 
 async function boot(){
