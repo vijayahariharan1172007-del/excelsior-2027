@@ -5,7 +5,7 @@ module.exports=async(req,res)=>{
     if(req.method!=='POST')return fail(res,405,'Method not allowed');
     const access=await verifyProof(String(req.body?.accessToken||''),'access');
     if(!access?.masterId||!access.name||!access.phone)
-      return fail(res,401,'Session expired. Please verify your Master ID again.');
+      return fail(res,401,'Session expired. Please verify your registered Gmail and mobile number again.');
 
     const id=String(access.masterId);
     const master=await supabase
