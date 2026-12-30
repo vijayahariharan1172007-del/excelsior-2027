@@ -184,7 +184,7 @@ function openEvent(key){
  $('portalSubtitle').textContent=current.team?'TEAM EVENT • PARTICIPANT VERIFICATION':'EVENT REGISTRATION • PARTICIPANT VERIFICATION';
  $('portalDescription').textContent='Confirm participant details and add the required team members to continue.';
  $('submitBtn').querySelector('span').textContent=Number(current.fee||0)>0?'CONTINUE TO PAYMENT →':'COMPLETE EVENT REGISTRATION →';
- $('masterId').value=auth?.master?.masterId||'';$('registeredEmail').value=auth?.master?.email||'';$('mobile').value=auth?.master?.phone||'';
+ $('registeredEmail').value=auth?.master?.email||'';$('mobile').value=auth?.master?.phone||'';
  const verified=!!auth?.accessToken&&!!auth?.master?.masterId;
  document.querySelectorAll('#registrationForm .verify-block').forEach(x=>x.hidden=verified);
  const notice=$('verifiedSessionNotice');
@@ -214,7 +214,7 @@ function addMember(){
 }
 function renumber(){[...document.querySelectorAll('.team-member-row')].forEach((r,i)=>r.querySelector('.verify-head span').textContent='TEAM MEMBER '+(i+1))}
 
-$('masterId').addEventListener('input',e=>e.target.value=formatId(e.target.value));
+
 $('mobile').addEventListener('input',e=>e.target.value=phone(e.target.value));
 $('registeredEmail').addEventListener('input',e=>e.target.value=e.target.value.trim().toLowerCase());
 $('addMember').addEventListener('click',addMember);
@@ -244,7 +244,7 @@ $('registrationForm').addEventListener('submit',async e=>{
   if(current.team){
    const rows=[...document.querySelectorAll('.team-member-row')];
    const minExtra=Math.max(1,Number(current.teamMin||2)-1),maxExtra=Math.max(minExtra,Number(current.teamMax||6)-1);
-   if(rows.length<minExtra||rows.length>maxExtra)throw Error('This event requires exactly '+current.teamMin+' total team members including you. Add '+minExtra+'–'+maxExtra+' additional participant(s).');
+   if(rows.length<minExtra||rows.length>maxExtra)throw Error('This event requires exactly '+current.teamMin+' total team members including you.');
    const seen=new Set([email]);
    for(const row of rows){
     const em=String(row.querySelector('.member-email').value||'').trim().toLowerCase(),mp=phone(row.querySelector('.member-phone').value);
@@ -259,7 +259,7 @@ $('registrationForm').addEventListener('submit',async e=>{
   await openPayment();
  }catch(err){
   const overlay=$('identityErrorOverlay'),msg=$('identityErrorText');
-  if(overlay&&msg){msg.textContent=err.message||'The Master ID, Gmail or mobile number does not match.';overlay.hidden=false;setTimeout(()=>{overlay.hidden=true},1600)}
+  if(overlay&&msg){msg.textContent=err.message||'The registered Gmail or mobile number does not match.';overlay.hidden=false;setTimeout(()=>{overlay.hidden=true},1600)}
   setFormStatus(err.message||'Unable to verify registration details.')
 }
 });
