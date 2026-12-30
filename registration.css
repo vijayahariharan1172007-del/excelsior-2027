@@ -450,3 +450,17 @@ body.overlay-lock{overflow:hidden}.registration-event-overlay{position:fixed;ins
   color:#17244d!important;
 }
 .participant-card input::placeholder{color:#77829b!important}
+
+/* Abstract submission success confirmation */
+#abstractStatus.submission-success{
+  display:block!important;
+  margin:18px 0 4px!important;
+  padding:18px 16px!important;
+  border:1px solid rgba(22,145,79,.3)!important;
+  border-radius:14px!important;
+  background:linear-gradient(135deg,#effbf4,#f7fff9)!important;
+  color:#147a43!important;
+  box-shadow:0 10px 26px rgba(22,145,79,.09)!important;
+  font:800 12px/1.6 Montserrat,sans-serif!important;
+  text-align:center!important;
+}
