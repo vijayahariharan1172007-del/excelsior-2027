@@ -86,7 +86,7 @@ module.exports=async(req,res)=>{
     if(!exists.data&&!generatedIds.has(candidate)){masterId=candidate;generatedIds.add(candidate);found=true;break}
    }
    if(!found)throw new Error('Unable to generate a unique registration reference. Please try again.');
-   newIds.set(p.email,masterId);rows.push({master_id:masterId,full_name:p.name,email:p.email,phone:p.phone,year:p.year,pre_utr:utr||null,pre_payment_status:'submitted',pre_registration_status:'pending',email_verified:false,phone_verified:false});
+   newIds.set(p.email,masterId);rows.push({master_id:masterId,full_name:p.name,email:p.email,phone:p.phone,year:p.year,pre_utr:utr||null,pre_payment_status:'submitted',pre_registration_status:'approved',pre_approved_at:new Date().toISOString(),pre_approved_by:'auto-approval: UTR submitted',email_verified:false,phone_verified:false});
   }
   if(rows.length){
    const inserted=await supabase.from('master_registrations').insert(rows);
