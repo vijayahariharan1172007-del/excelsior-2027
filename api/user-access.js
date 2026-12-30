@@ -8,7 +8,7 @@ module.exports=async(req,res)=>{try{
  if(b.action==='validate_session'){
   const proof=await verifyProof(b.accessToken,'access');
   if(!proof?.masterId)return fail(res,401,'Registration access session expired.');
-  const {data,error}=await supabase.from('master_registrations').select('*').eq('master_id',String(proof.masterId)).maybeSingle();
+  const {data,error}=await supabase.from('master_registrations').select('master_id,full_name,email,phone,year,pre_payment_status,pre_registration_status,official_gmail_sent_at').eq('master_id',String(proof.masterId)).maybeSingle();
   if(error)throw error;
   if(!data||data.full_name!==proof.name||digits(data.phone)!==digits(proof.phone))return fail(res,401,'Registration access session is no longer valid.');
   return ok(res,{ok:true,sessionValid:true,master:masterPayload(data),sessionMinutes:30,sessionExpiresAt:Number(proof.exp)});
