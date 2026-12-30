@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EXCELSIOR'26 | EPISTEME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Orbitron:wght@500;600;700;800&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="navigation.css">
+<link rel="stylesheet" href="jarvis-hud.css">
+<link rel="stylesheet" href="action-loader.css"><style>
+  html,body{min-height:100%;background:#020806}
+  .site-bg{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    position:fixed!important;inset:0!important;z-index:0!important;
+    background:url("./assets/excelsior-bg.svg?v=5") center center/cover no-repeat!important;
+    filter:brightness(.88) contrast(1.08) saturate(1.06)!important;
+    transform:none!important;animation:none!important;
+  }
+  .site-bg::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 46%,transparent 18%,rgba(0,8,5,.08) 42%,rgba(0,4,3,.58) 100%);
+  }
+  .brand-lockup{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important}
+  .brand-logo{width:52px!important;height:52px!important;border-radius:50%!important;overflow:hidden!important;background:rgba(0,10,6,.42)!important;border:1px solid rgba(170,255,190,.34)!important;box-shadow:0 0 16px rgba(83,255,160,.22),inset 0 0 12px rgba(83,255,160,.10)!important;flex:0 0 52px!important}
+  .brand-logo img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
+  .brand-copy{display:flex!important;flex-direction:column!important;justify-content:center!important}
+  .brand-copy strong{font-family:Cinzel,Georgia,serif!important;font-size:clamp(.9rem,2vw,1.2rem)!important;letter-spacing:.16em!important;color:#f3ead0!important;text-shadow:0 1px 4px #000,0 0 10px rgba(83,255,160,.25)!important}
+  .brand-copy small{display:none!important}
+  .excelsior-home{position:relative!important;z-index:5!important;min-height:calc(100svh - 82px);display:block!important;overflow:hidden!important}
+  .home-title{
+    position:absolute;z-index:12;top:9%;left:50%;transform:translateX(-50%);
+    width:min(92vw,900px);text-align:center;pointer-events:none;
+  }
+  .home-title h1{
+    margin:0;font-family:Cinzel,Georgia,serif;font-weight:800;
+    font-size:clamp(2.2rem,6vw,4.8rem);letter-spacing:.09em;color:#f3ead0;
+    text-shadow:0 2px 4px #000,0 0 22px rgba(83,255,160,.42);
+  }
+  .home-title p{
+    margin:.65rem 0 0;font-family:Orbitron,Montserrat,sans-serif;
+    font-size:clamp(.55rem,1.35vw,.9rem);letter-spacing:.34em;color:#cce9cf;
+    text-shadow:0 1px 3px #000,0 0 12px rgba(83,255,160,.3);
+  }
+  /* HOME V19 — fixed command deck directly beneath the EXCELSIOR title */
+  .home-title{top:7%!important}
+  .home-title h1{
+    font-size:clamp(2.55rem,7vw,5.4rem)!important;
+    font-weight:900!important;
+    letter-spacing:.12em!important;
+    line-height:.98!important;
+    text-shadow:0 2px 5px #000,0 0 12px rgba(243,234,208,.22),0 0 30px rgba(83,255,160,.48)!important;
+  }
+  .home-title p{
+    margin-top:.9rem!important;
+    font-size:clamp(.58rem,1.45vw,.95rem)!important;
+    font-weight:700!important;
+    letter-spacing:.42em!important;
+    color:#d7f0da!important;
+  }
+  .portal-panel{
+    position:fixed!important;inset:auto!important;left:50%!important;top:28%!important;
+    transform:translateX(-50%)!important;width:min(94vw,760px)!important;height:auto!important;
+    min-height:0!important;display:block!important;padding:0!important;
+    background:transparent!important;backdrop-filter:none!important;
+    opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+    overflow:visible!important;z-index:20!important;
+  }
+  .portal-command{width:min(700px,94vw)!important;max-height:none!important;margin:0 auto!important;padding:20px 22px 18px!important}
+  .portal-topline{margin-bottom:14px!important}.portal-topline small{display:none!important}
+  .command-node{height:56px!important;min-height:56px!important}.command-node small{margin-top:6px!important}
+  .portal-command-status{display:none!important}
+  @media(max-width:680px){
+    .home-title{top:6%!important}
+    .home-title h1{font-size:clamp(2.15rem,11vw,3.45rem)!important;letter-spacing:.07em!important}
+    .home-title p{font-size:clamp(.44rem,2.1vw,.68rem)!important;letter-spacing:.22em!important}
+    .portal-panel{top:27%!important;width:96vw!important}
+    .portal-command{width:94vw!important;padding:17px 14px 14px!important}
+    .command-nodes{gap:7px!important}
+    .command-node{height:52px!important;min-height:52px!important;padding-left:62px!important}
+    .command-node .node-icon{left:14px!important;width:27px!important;height:27px!important}
+    .command-node b{font-size:8px!important}.command-node small{font-size:4px!important;margin-top:4px!important}
+  }
+  @media(max-width:680px){
+    .excelsior-home{min-height:calc(100svh - 74px)!important}
+    .brand-lockup{gap:7px!important}
+    .brand-logo{width:42px!important;height:42px!important;flex-basis:42px!important}
+    .brand-copy strong{font-size:.78rem!important;letter-spacing:.13em!important}
+    .home-title{top:7%}
+    .home-title h1{font-size:clamp(2rem,10vw,3.25rem);letter-spacing:.06em}
+    .home-title p{font-size:clamp(.42rem,2vw,.62rem);letter-spacing:.22em}
+    .excelsior-home .enter-zone{top:76%!important;width:94vw!important}
+    .excelsior-home .excelsior-access{width:90vw!important;height:88px!important}
+    .excelsior-home .access-copy strong{font-size:clamp(1rem,5vw,1.5rem)!important}
+  }
+</style><style>
+/* EXCELSIOR HOME — clean cinematic command deck */
+.site-bg{
+  background:#020806!important;
+  background-image:
+    radial-gradient(circle at 50% 28%,rgba(20,255,105,.10),transparent 26%),
+    radial-gradient(circle at 12% 70%,rgba(0,255,110,.07),transparent 28%),
+    radial-gradient(circle at 88% 65%,rgba(0,255,110,.06),transparent 28%)!important;
+  filter:none!important;
+}
+.site-bg::before{
+  content:""!important;
+  position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(115deg,transparent 0 90px,rgba(90,255,140,.018) 91px 92px),
+    radial-gradient(ellipse at 50% 50%,transparent 35%,rgba(0,0,0,.65) 100%);
+}
+.home-title h1{
+  position:relative;
+  background:none!important;
+  -webkit-background-clip:initial!important;
+  background-clip:initial!important;
+  -webkit-text-fill-color:#ffffff!important;
+  color:#ffffff!important;
+  filter:none!important;
+  text-shadow:
+    0 2px 4px rgba(0,0,0,.98),
+    0 0 5px rgba(255,255,255,.95),
+    0 0 12px rgba(210,255,222,.72),
+    0 0 24px rgba(75,255,120,.32)!important;
+  animation:none!important;
+}
+.home-title h1::after{content:none!important;display:none!important;}
+.home-title p{
+  text-shadow:0 0 9px rgba(68,255,119,.75)!important;
+}
+.portal-panel{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  width:min(96vw,900px)!important;
+  top:29%!important;
+}
+.portal-command{
+  position:relative!important;
+  width:100%!important;
+  max-width:none!important;
+  padding:28px 18px 24px!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+.portal-atmosphere,.portal-topline,.command-tech-field,.portal-command-status{display:none!important}
+.command-stage{position:relative!important}
+.command-nodes{
+  display:grid!important;
+  grid-template-columns:minmax(0,560px)!important;
+  grid-auto-rows:78px!important;
+  gap:14px!important;
+  max-width:560px!important;
+  width:100%!important;
+  margin:0 auto!important;
+}
+.command-node{
+  position:relative!important;
+  height:78px!important;
+  min-height:78px!important;
+  padding:0 22px 0 78px!important;
+  overflow:hidden!important;
+  background:linear-gradient(100deg,rgba(4,22,13,.72),rgba(2,10,7,.42))!important;
+  border:1px solid rgba(102,255,143,.28)!important;
+  border-radius:12px!important;
+  box-shadow:inset 0 0 22px rgba(49,255,105,.055),0 0 0 rgba(49,255,105,0)!important;
+  transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease,background .28s ease!important;
+}
+.command-node::before{
+  content:"";
+  position:absolute;left:-45%;top:0;width:35%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(96,255,139,.20),transparent);
+  transform:skewX(-20deg);
+  animation:buttonSweep 4s linear infinite;
+}
+.command-node::after{
+  content:"";
+  position:absolute;left:0;top:0;width:3px;height:100%;
+  background:#55ff83;
+  box-shadow:0 0 12px #35ff70,0 0 28px rgba(53,255,112,.7);
+}
+.command-node:hover,.command-node:focus-visible{
+  transform:translateY(-3px) scale(1.015)!important;
+  border-color:rgba(116,255,154,.75)!important;
+  box-shadow:inset 0 0 28px rgba(49,255,105,.10),0 0 22px rgba(49,255,105,.20)!important;
+}
+.command-node .node-icon{
+  left:22px!important;
+  width:38px!important;height:38px!important;
+  border:1px solid rgba(93,255,133,.55)!important;
+  border-radius:50%!important;
+  color:#8dffa8!important;
+  text-shadow:0 0 10px #4cff78!important;
+  box-shadow:0 0 13px rgba(62,255,112,.18),inset 0 0 12px rgba(62,255,112,.10)!important;
+}
+.command-node b{
+  color:#e9fff0!important;
+  letter-spacing:.12em!important;
+  text-shadow:0 0 9px rgba(80,255,124,.28)!important;
+}
+.command-node small{
+  color:#86c99a!important;
+  letter-spacing:.16em!important;
+}
+.command-node i{
+  background:#5dff87!important;
+  box-shadow:0 0 10px #4cff78!important;
+}
+.command-node:nth-child(3){grid-column:auto;max-width:none;width:100%;justify-self:stretch}
+
+/* cinematic generic weapon/tech silhouettes — decorative, not UI */
+.command-stage::before{
+  content:"⚔     ◈     ⊕";
+  position:absolute;
+  left:50%;top:-55px;
+  transform:translateX(-50%);
+  color:rgba(104,255,145,.14);
+  font-size:26px;
+  letter-spacing:20px;
+  text-shadow:0 0 18px rgba(72,255,120,.35);
+  pointer-events:none;
+}
+.command-stage::after{
+  content:"";
+  position:absolute;left:50%;bottom:-34px;
+  width:70%;height:1px;transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,#48ff78,transparent);
+  box-shadow:0 0 16px rgba(55,255,105,.6);
+}
+  50%{transform:scaleX(1);opacity:1}
+  100%{transform:scaleX(.45);opacity:.35}
+}
+@keyframes buttonSweep{
+  0%{left:-45%}
+  55%,100%{left:125%}
+}
+@media(max-width:680px){
+  .portal-panel{top:27%!important;width:96vw!important}
+  .portal-command{padding:22px 8px 18px!important}
+  .command-nodes{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:68px!important;max-width:94vw!important;gap:10px!important}
+  .command-node{height:68px!important;min-height:68px!important;padding-left:62px!important;border-radius:10px!important}
+  .command-node .node-icon{left:16px!important;width:32px!important;height:32px!important}
+  .command-node b{font-size:8px!important}
+  .command-node small{font-size:4.5px!important}
+  .command-node:nth-child(3){grid-column:auto!important;max-width:none!important;width:100%!important;justify-self:stretch!important}
+  .command-stage::before{top:-34px;font-size:17px;letter-spacing:10px}
+}
+</style></head>
+<body>
+<div class="jarvis-loader" id="jarvisLoader" aria-hidden="true">
+  <div class="loader-reactor"><span class="loader-ring loader-ring-a"></span><span class="loader-ring loader-ring-b"></span><img src="jarvis.webp" alt="J.A.R.V.I.S. Arc Reactor"><span class="loader-scan"></span></div>
+  <div class="loader-title">J.A.R.V.I.S.</div><div class="loader-status" id="loaderStatus">INITIALIZING EXCELSIOR INTERFACE</div><div class="loader-line"><i></i></div>
+</div>
+<div class="site-bg"></div>
+
+<canvas id="lightningCanvas"></canvas>
+<canvas id="energyCanvas"></canvas>
+<div class="vignette"></div>
+
+<header class="topbar">
+  <div class="brand-lockup">
+    <div class="brand-logo" aria-label="EPISTEME logo"><img src="assets/logo.png?v=3" alt="EPISTEME logo"></div>
+    <div class="brand-copy">
+      <strong>EPISTEME</strong>
+    </div>
+  </div>
+  <button class="jarvis-orb" id="jarvisButton" type="button" aria-label="Open JARVIS menu"><span class="jarvis-ring ring-a"></span><span class="jarvis-ring ring-b"></span><img src="jarvis.webp" alt="J.A.R.V.I.S." class="jarvis-image"><span class="jarvis-scan"></span><span class="jarvis-label">J.A.R.V.I.S.</span></button>
+</header>
+
+<main class="hero excelsior-home">
+  <div class="home-title">
+    <h1>EXCELSIOR'26</h1>
+    <p>AN INTRACOLLEGIATE EVENT</p>
+  </div>
+
+ 
+</main>
+
+<div class="enter-flash" id="enterFlash"></div>
+<div class="portal-panel open" id="portalPanel" aria-hidden="false">
+  <div class="portal-command" role="dialog" aria-label="EXCELSIOR command navigation">
+    <div class="portal-atmosphere"></div>
+    <div class="portal-topline"><span>EXCELSIOR'26</span><i></i><small>COMMAND INTERFACE / SECURE ACCESS</small></div>
+
+    <div class="command-tech-field" aria-hidden="true">
+      <div class="tech-frame"></div>
+      <div class="tech-rings"><span></span><span></span><span></span></div>
+      <div class="tech-scan"></div>
+      <div class="tech-crosshair"></div>
+      <div class="tech-label">COMMAND DECK <b>//</b> ONLINE</div>
+    </div>
+
+    <div class="command-stage">
+      <nav class="command-nodes" aria-label="EXCELSIOR destinations">
+        <button class="command-node node-events" data-target="EVENTS" type="button"><span class="node-icon">✦</span><span class="node-text"><b>EVENTS</b><small>EXPLORE</small></span><i></i></button>
+        <button class="command-node node-registration" data-target="REGISTRATIONS" type="button"><span class="node-icon">⌁</span><span class="node-text"><b>REGISTRATION</b><small>ENTER PORTAL</small></span><i></i></button>
+        <button class="command-node node-profile" data-target="PROFILE" type="button"><span class="node-icon">◉</span><span class="node-text"><b>PROFILE</b><small>YOUR SPACE</small></span><i></i></button>
+        <button class="command-node node-rules" data-target="BROCHURE" type="button"><span class="node-icon">≡</span><span class="node-text"><b>BROCHURE</b><small>EVENT INFORMATION</small></span><i></i></button>
+        <button class="command-node node-contact" data-target="CONTACTS" type="button"><span class="node-icon">◇</span><span class="node-text"><b>CONTACT US</b><small>CONNECT</small></span><i></i></button>
+      </nav>
+    </div>
+
+    <div class="portal-command-status"><span></span> SYSTEM ONLINE <b>•</b> ACCESS GRANTED <b>•</b> READY</div>
+  </div>
+</div>
+
+<div class="jarvis-panel" id="jarvisPanel" aria-hidden="true">
+  <div class="jarvis-hud" role="dialog" aria-label="J.A.R.V.I.S. command interface">
+    <header class="jarvis-hud-header">
+      <div class="jarvis-brand"><strong>J.A.R.V.I.S.</strong><span>YOUR EVENT ASSISTANT</span><i class="jarvis-header-line"></i></div>
+    </header>
+    <button class="jarvis-close" id="jarvisClose" type="button">CLOSE INTERFACE</button>
+    <section class="jarvis-core-zone" aria-label="JARVIS core">
+      <div class="jarvis-core">
+        <span class="core-ring a"></span><span class="core-ring b"></span>
+        <img src="jarvis.webp" alt="J.A.R.V.I.S.">
+        <span class="core-scan"></span>
+      </div>
+      <div class="jarvis-core-label"><strong>J.A.R.V.I.S.</strong><span>COMMAND CORE // ONLINE</span></div>
+    </section>
+    <nav class="jarvis-links" aria-label="JARVIS navigation">
+      <button type="button" data-target="HOME"><span class="jarvis-link-icon">⌂</span><span class="jarvis-link-copy">HOME<small>RETURN TO COMMAND DECK</small></span><i class="jarvis-link-arrow"></i></button>
+      <button type="button" data-target="REGISTRATIONS"><span class="jarvis-link-icon">▣</span><span class="jarvis-link-copy">REGISTRATION<small>ACCESS EVENT REGISTRATION</small></span><i class="jarvis-link-arrow"></i></button>
+      <button type="button" data-target="PROFILE"><span class="jarvis-link-icon">●</span><span class="jarvis-link-copy">PROFILE<small>PARTICIPANT COMMAND PROFILE</small></span><i class="jarvis-link-arrow"></i></button>
+      <button type="button" data-target="BROCHURE"><span class="jarvis-link-icon">≡</span><span class="jarvis-link-copy">BROCHURE<small>EVENT PROTOCOLS &amp; GUIDELINES</small></span><i class="jarvis-link-arrow"></i></button>
+      <button type="button" data-target="CONTACTS"><span class="jarvis-link-icon">◉</span><span class="jarvis-link-copy">CONTACT US<small>CONNECT WITH EXCELSIOR COMMAND</small></span><i class="jarvis-link-arrow"></i></button>
+    </nav>
+    <div class="jarvis-status"><i></i>CORE ONLINE &nbsp;•&nbsp; SECURE LINK &nbsp;•&nbsp; READY</div>
+  </div>
+</div>
+<script src="script.js"></script>
+<script src="navigation.js"></script><script src="page-loader.js"></script>
+<script src="action-loader.js?v=1"></script></body>
+</html>
