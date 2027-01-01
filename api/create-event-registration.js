@@ -36,7 +36,8 @@ module.exports=async(req,res)=>{try{
  const m=await supabase.from('master_registrations').select('*').eq('master_id',id).maybeSingle();if(!m.data||m.data.full_name!==name||digits(m.data.phone)!==phone||String(m.data.email||'').toLowerCase()!==String(access.email||'').toLowerCase())return fail(res,403,'Identity verification failed');
  const p=await supabase.from('registration_portals').select('*').eq('key',eventKey).eq('enabled',true).maybeSingle();if(!p.data)return fail(res,404,'Registration portal unavailable');
  if(eventKey==='pre-registration')return fail(res,400,'Use the pre-registration portal for Master ID creation.');
- if(String(m.data.year||'').trim()==='1st Year'&&eventKey!=='surprise-games')return fail(res,403,'First Year students may register only for Surprise Games.');\n if(eventKey==='surprise-games'&&String(m.data.year||'').trim()!=='1st Year')return fail(res,403,'SURPRISE GAMES registration is free but available only to First Year MBBS students.');
+ if(String(m.data.year||'').trim()==='1st Year'&&eventKey!=='surprise-games')return fail(res,403,'First Year students may register only for Surprise Games.');
+ if(eventKey==='surprise-games'&&String(m.data.year||'').trim()!=='1st Year')return fail(res,403,'SURPRISE GAMES registration is free but available only to First Year MBBS students.');
  const allowedYears=eventKey==='symposium-1'||eventKey==='symposium-2'||eventKey==='junior-quiz'?new Set(['2nd Year','3rd Year','4th Year']):['senior-quiz','meme','poster-slogan'].includes(eventKey)?new Set(['2nd Year','4th Year']):null;
  if(allowedYears&&!allowedYears.has(String(m.data.year||'').trim()))return fail(res,403,'Your academic year is not eligible for this event.');
  if(eventKey==='surprise-games'&&Number(p.data.fee||0)!==0)return fail(res,409,'SURPRISE GAMES must remain free of charge.');
