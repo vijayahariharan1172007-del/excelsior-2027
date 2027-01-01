@@ -58,14 +58,12 @@ async function loadLiveEventContent() {
           if (portal.subtitle) data.subtitle = portal.subtitle;
           if (portal.description) data.description = portal.description;
           const fee = Number(portal.fee || 0);
-          const format = portal.team ? 'Team event' : 'Individual';
-          const teamSize = cardKey === 'SYMPOSIUM 1' || cardKey === 'SYMPOSIUM 2' ? '3–5 members' : cardKey === 'JUNIOR QUIZ' ? 'Exactly 3 members' : format;
-          data.details = [
-            ['FORMAT', format],
-            ['TEAM SIZE', teamSize],
-            ['REGISTRATION FEE', fee > 0 ? '₹' + fee.toLocaleString('en-IN') + (portal.team ? ' per team' : '') : 'FREE'],
-            ['ABSTRACT / FILE', portal.requires_abstract ? 'Submission required' : 'Not required']
-          ];
+          const feeText = fee > 0 ? '₹' + fee.toLocaleString('en-IN') + (portal.team ? ' per team' : ' per participant') : 'FREE';
+          data.details = (data.details || []).map(([label, value]) =>
+            ['FEE', 'REGISTRATION FEE', 'PRELIMS FEE'].includes(String(label).toUpperCase())
+              ? [label, feeText]
+              : [label, value]
+          );
           if (portal.note) data.points = String(portal.note).split(/(?<=[.!?])\\s+/).filter(Boolean).slice(0, 5);
         }
         const title = section.querySelector('h2');
