@@ -96,7 +96,9 @@ async function boot(){
   renderEventChoices();
   $('loaderStatus').textContent=state.maintenance?'Registration is temporarily unavailable. Please check back soon.':events.length?'Your details are verified. Please select an event to continue.':'No events are currently available for your year.';
  }catch(e){
-  // Keep the known portals usable if the public-state endpoint is temporarily unavailable.
+  // Keep the known portals usable if the public-state endpoint is temporarily unavailable,
+  // while preserving the First Year-only Surprise Games eligibility rule.
+  events=FALLBACK.filter(x=>auth.master.year==='1st Year'?x.key==='surprise-games':x.key!=='surprise-games');
   renderEventChoices();
   $('loaderStatus').textContent='Your details are verified. Please select an event to continue.';
  }
