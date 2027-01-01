@@ -1,5 +1,5 @@
 {
-  "name": "excelsior26-netlify-backend",
+  "name": "excelsior27-netlify-backend",
   "private": true,
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",
@@ -9,7 +9,8 @@
     "pdfkit": "^0.17.2"
   },
   "scripts": {
-    "start": "node local-server.js",
-    "dev": "node local-server.js"
+    "start": "npx netlify-cli dev",
+    "dev": "npx netlify-cli dev",
+    "test": "node scripts/check-syntax.js"
   }
 }

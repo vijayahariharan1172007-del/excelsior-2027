@@ -1,12 +1,12 @@
 {
-  "version": "8.0.0",
-  "purpose": "EXCELSIOR'26 public participant portal \u2014 audited/rebuilt",
+  "version": "9.0.0",
+  "purpose": "EXCELSIOR’27 public participant registration portal",
   "hosting": "Netlify",
   "database": "Supabase",
   "authentication": {
     "master": "Master User ID + password",
     "admin": "Admin User ID + password",
-    "participant": "Master ID + registered phone; signed 30-minute shared participant session"
+    "participant": "Registered Gmail + registered mobile; one Gmail OTP per new participant during Master Registration only"
   },
   "portal_otp": false,
   "notes": [
@@ -16,6 +16,25 @@
     "Abstract submission is allowed only for an event the participant is actually registered for and configured/recognized as submission-based.",
     "Netlify function entrypoints delegate to the shared API handlers; no duplicate broken abstract wrapper remains.",
     "Supabase service-role credentials are not bundled.",
-    "Created a standalone profile portal and removed profile UI/state from event registration portal."
-  ]
+    "Created a standalone profile portal and removed profile UI/state from event registration portal.",
+    "Participant access uses registered Gmail and mobile; no additional OTP is requested after Master Registration.",
+    "Master Registration confirmation email contains both an inline QR image and a clickable QR display link.",
+    "The event registration page loads abstract-selection.js and uses the configured required submission events."
+  ],
+  "master_registration": {
+    "gmail_otp": true,
+    "mobile_otp": false,
+    "otp_scope": "Master Registration only; each new participant verifies their own Gmail",
+    "group_size": "1–5 participants",
+    "fee": "₹50 per new participant; existing Master Registration reused"
+  },
+  "qr_email": {
+    "embedded_qr_image": true,
+    "clickable_qr_display_page": "qr-display.html"
+  },
+  "event_rules": {
+    "first_year": "Surprise Games only",
+    "symposium_team_size": "3–5",
+    "junior_quiz_team_size": 3
+  }
 }

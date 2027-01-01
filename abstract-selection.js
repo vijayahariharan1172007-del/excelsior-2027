@@ -6,7 +6,7 @@
   const requiredKeys = new Set([
     'symposium-1',
     'symposium-2',
-    'meme',
+    'senior-quiz',
     'poster-slogan'
   ]);
 
