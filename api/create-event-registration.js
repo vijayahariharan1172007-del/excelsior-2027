@@ -5,12 +5,13 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 async function sendEventConfirmation(recipients,{eventTitle,eventKey,fee,abstractEligible,teamCount}){
  const unique=[...new Map(recipients.filter(x=>x.email).map(x=>[String(x.email).trim().toLowerCase(),x])).values()];
  if(!unique.length)return {sent:0,failed:0,reason:'No participant Gmail address was available.'};
+ const queueUnavailable=async reason=>{for(const person of unique){try{await queueEmail({to:person.email,subject:"EXCELSIOR'27 — "+eventTitle+" registration received",text:"Hello "+(person.name||'Participant')+",\n\nYour registration for "+eventTitle+" has been received. Please keep your registered Gmail and mobile number for participant access.\n\nEPISTEME · EXCELSIOR’27",html:'<p>Hello '+esc(person.name||'Participant')+',</p><p>Your registration for <strong>'+esc(eventTitle)+'</strong> has been received.</p><p>Keep your registered Gmail and mobile number for participant access.</p>',category:'event-registration',metadata:{eventKey,teamCount},lastError:reason});}catch(queueError){console.error('Unable to queue event confirmation',queueError?.message||queueError)}}};
  let mailer;
  try{mailer=await getMailer();}catch(e){console.error('Event confirmation mailer setup failed:',e?.message||e);return {sent:0,failed:unique.length,reason:'Gmail sender configuration could not be loaded.'};}
- if(!mailer)return {sent:0,failed:unique.length,reason:'Gmail sender or App Password is not configured.'};
+ if(!mailer){const reason='Gmail sender or App Password is not configured.';await queueUnavailable(reason);return {sent:0,failed:unique.length,reason};}
  let sender='';try{sender=String(await getRuntimeSecret('gmail_sender',process.env.GMAIL_SENDER||'')).trim();}catch(e){console.error('Gmail sender lookup failed:',e?.message||e);return {sent:0,failed:unique.length,reason:'Gmail sender settings could not be read.'};}
- if(!sender)return {sent:0,failed:unique.length,reason:'Gmail sender address is missing.'};
- try{await mailer.verify();}catch(e){console.error('Event confirmation Gmail verification failed:',e?.code||'unknown',e?.message||'');return {sent:0,failed:unique.length,reason:e?.code==='EAUTH'?'Gmail rejected the sender credentials. Check the App Password.':'Gmail SMTP connection failed.'};}
+ if(!sender){const reason='Gmail sender address is missing.';await queueUnavailable(reason);return {sent:0,failed:unique.length,reason};}
+ try{await mailer.verify();}catch(e){console.error('Event confirmation Gmail verification failed:',e?.code||'unknown',e?.message||'');const reason=e?.code==='EAUTH'?'Gmail rejected the sender credentials. Check the App Password.':'Gmail SMTP connection failed.';await queueUnavailable(reason);return {sent:0,failed:unique.length,reason};}
  let sent=0,failed=0,reason='';
  for(const person of unique){
   try{
