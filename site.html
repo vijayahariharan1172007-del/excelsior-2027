@@ -72,6 +72,31 @@ body{position:relative;isolation:isolate}
  .command-node>i{right:20px!important;width:10px!important;height:10px!important}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Refined milky-mint canvas, clean artwork and understated navigation */
+html,body{background:#eaf5ed!important}
+.site-bg{background:radial-gradient(ellipse at 50% 30%,#f7fff9 0%,#edf8f0 48%,#dceee2 100%)!important}
+.site-bg:before{background-image:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.42),transparent 70%)!important;background-size:auto!important;mask-image:none!important}
+.topbar{background:rgba(244,251,246,.72)!important;border-bottom-color:rgba(6,46,29,.09)!important;backdrop-filter:blur(14px)}
+.doom-hero-image{mix-blend-mode:multiply!important;filter:drop-shadow(0 12px 20px rgba(6,65,31,.08))!important}
+.command-nodes{gap:12px!important}
+.command-node{height:clamp(64px,7vw,76px)!important;min-height:64px!important;padding:0 54px 0 86px!important;border:1px solid rgba(6,65,35,.16)!important;border-radius:12px!important;background:linear-gradient(100deg,#073c26,#0a4a2d)!important;box-shadow:0 3px 8px rgba(5,58,31,.10)!important;color:#f5fff7!important}
+.command-node:before{display:none!important}
+.command-node:after{left:67px!important;top:22%;bottom:22%;background:rgba(220,255,231,.32)!important;box-shadow:none!important}
+.command-node:hover,.command-node:focus-visible{transform:translateY(-1px)!important;border-color:#3c9b62!important;background:linear-gradient(100deg,#08452c,#0c5635)!important;box-shadow:0 6px 14px rgba(5,58,31,.14)!important}
+.command-node .node-icon{left:22px!important;color:#d8f5df!important;text-shadow:none!important;font-size:27px!important}
+.command-node b{font-size:clamp(.9rem,1.8vw,1.12rem)!important;letter-spacing:.07em!important}
+.command-node small{color:#b5d8c0!important;letter-spacing:.12em!important}
+.command-node>i{width:10px!important;height:10px!important;border-width:2px!important;right:25px!important}
+@media(max-width:620px){
+ .command-node{height:62px!important;min-height:62px!important;padding:0 40px 0 72px!important;border-radius:10px!important}
+ .command-node:after{left:57px!important}
+ .command-node .node-icon{left:17px!important;font-size:23px!important}
+ .command-node b{font-size:clamp(.76rem,3.4vw,.94rem)!important}
+ .command-node small{font-size:.42rem!important}
+ .command-node>i{right:18px!important}
+}
+
 </style>
 </head>
 <body>
