@@ -64,7 +64,7 @@ async function loadLiveEventContent() {
               ? [label, feeText]
               : [label, value]
           );
-          if (portal.note) data.points = String(portal.note).split(/(?<=[.!?])\\s+/).filter(Boolean).slice(0, 5);
+          if (portal.note) data.points = String(portal.note).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 5);
         }
         const title = section.querySelector('h2');
         const stoneName = section.querySelector('.stone-name');
