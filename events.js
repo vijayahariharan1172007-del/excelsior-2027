@@ -54,9 +54,9 @@ async function loadLiveEventContent() {
         section.hidden = portal.enabled === false;
         const data = EVENT_OVERLAYS[cardKey];
         if (data) {
-          if (portal.title) data.title = portal.title;
-          if (portal.subtitle) data.subtitle = portal.subtitle;
-          if (portal.description) data.description = portal.description;
+          if (portal.title != null && portal.title !== '') data.title = String(portal.title);
+          if (portal.subtitle != null) data.subtitle = String(portal.subtitle);
+          if (portal.description != null) data.description = String(portal.description);
           const fee = Number(portal.fee || 0);
           const feeText = fee > 0 ? '₹' + fee.toLocaleString('en-IN') + (portal.team ? ' per team' : ' per participant') : 'FREE';
           data.details = (data.details || []).map(([label, value]) =>
@@ -79,7 +79,7 @@ async function loadLiveEventContent() {
           if (title) title.textContent = portal.title;
           if (stoneName) stoneName.textContent = portal.title;
         }
-        if (portal.description && description) description.textContent = portal.description;
+        if (portal.description != null && description) description.textContent = String(portal.description);
       }
       const assetKey = LIVE_EVENT_ASSETS[cardKey];
       const image = section.querySelector('.stone-visual img');
