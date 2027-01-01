@@ -17,6 +17,14 @@ module.exports=async(req,res)=>{
     if(master.error)throw master.error;
     if(!master.data)return fail(res,401,'Registration access session is no longer valid.');
 
+    const qrCredential=await supabase
+      .from('qr_credentials')
+      .select('token')
+      .eq('master_id',id)
+      .eq('qr_status','active')
+      .maybeSingle();
+    if(qrCredential.error)throw qrCredential.error;
+
     const dbPhone=String(master.data.phone||'').replace(/\D/g,'').slice(-10);
     const proofPhone=String(access.phone||'').replace(/\D/g,'').slice(-10);
     if(master.data.full_name!==access.name||dbPhone!==proofPhone)
@@ -94,6 +102,7 @@ module.exports=async(req,res)=>{
     return ok(res,{
       ok:true,
       events,
+      qrToken:qrCredential.data?.token||null,
       master:{
         masterId:master.data.master_id,
         name:master.data.full_name,
