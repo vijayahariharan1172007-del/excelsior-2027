@@ -80,19 +80,19 @@ module.exports=async(req,res)=>{
   if(req.method!=='POST')return fail(res,405,'Method not allowed');
   const body=req.body||{},people=cleanParticipants(body.participants);
   const ctrl=await supabase.from('site_controls').select('global_registration,public_portal').eq('id',1).maybeSingle();
-  if(ctrl.data?.global_registration==='closed')return fail(res,403,'Registrations are currently closed.');
-  if(ctrl.data?.public_portal==='maintenance')return fail(res,503,'Registration portal is under maintenance.');
+  if(ctrl.data?.global_registration==='closed')return fail(res,403,'Master Registration is currently closed. Please check the event website for updates from the organising team.');
+  if(ctrl.data?.public_portal==='maintenance')return fail(res,503,'The registration portal is temporarily undergoing maintenance. Please try again shortly.');
   const pre=await supabase.from('registration_portals').select('enabled').eq('key','pre-registration').maybeSingle();
-  if(!pre.data||!pre.data.enabled)return fail(res,503,'Pre-registration is currently unavailable.');
+  if(!pre.data||!pre.data.enabled)return fail(res,503,'Master Registration is temporarily unavailable. Please try again later.');
   const inspected=await inspectParticipants(people);
   if(body.action==='check'){const upiId=inspected.total>0?await getPaymentUpiId():null;return ok(res,{ok:true,results:inspected.results.map(({index,status})=>({index,status})),newCount:inspected.newCount,total:inspected.total,feePerPerson:FEE_PER_PERSON,upiId});}
   if(body.action!=='submit')return fail(res,400,'Unsupported registration action.');
   const expected=Number(body.expectedTotal);
-  if(!Number.isInteger(expected)||expected!==inspected.total)return fail(res,409,'Participant registration status changed. Please review the updated fee before continuing.');
+  if(!Number.isInteger(expected)||expected!==inspected.total)return fail(res,409,'The registration details or fee have changed since your last check. Please review the updated participant status and amount before continuing.');
   const utr=String(body.utr||'').trim();
-  if(inspected.total>0&&!/^[A-Za-z0-9\-/]{6,40}$/.test(utr))return fail(res,400,'Enter a valid 6–40 character UTR / transaction reference.');
+  if(inspected.total>0&&!/^[A-Za-z0-9\-/]{6,40}$/.test(utr))return fail(res,400,'Please enter the 6–40 character UPI transaction reference (UTR) shown in your payment app.');
   const newPeople=people.filter((p,i)=>inspected.results[i].status==='new');
-  for(const p of newPeople){const proof=await verifyProof(p.emailProof,'master_email_verified');if(!proof||String(proof.email||'').toLowerCase()!==p.email)return fail(res,403,'Verify each new participant Gmail using the OTP sent to that address before completing Master Registration.');}
+  for(const p of newPeople){const proof=await verifyProof(p.emailProof,'master_email_verified');if(!proof||String(proof.email||'').toLowerCase()!==p.email)return fail(res,403,'Please verify the Gmail address of every new participant using the one-time code sent to that address before completing Master Registration.');}
   const rows=[];const newIds=new Map();const generatedIds=new Set();
   for(const p of newPeople){
    let masterId='',found=false;
@@ -107,7 +107,7 @@ module.exports=async(req,res)=>{
   }
   if(rows.length){
    const inserted=await supabase.from('master_registrations').insert(rows);
-   if(inserted.error){if(inserted.error.code==='23505')return fail(res,409,'A participant was registered at the same time. Please refresh and check the details again.');throw inserted.error}
+   if(inserted.error){if(inserted.error.code==='23505')return fail(res,409,'One of the participants may have completed registration in another session. Please refresh the page and review the participant details before trying again.');throw inserted.error}
   }
   const registeredPeople=people.map((p,i)=>({...p,masterId:newIds.get(p.email)||inspected.results[i].masterId}));
   const mailer=await getMailer();
@@ -115,6 +115,6 @@ module.exports=async(req,res)=>{
   return ok(res,{ok:true,registeredCount:people.length,newCount:newPeople.length,existingCount:people.length-newPeople.length,emailSentCount:emailResult.sent,emailFailedCount:emailResult.failed,emailFailureReason:emailResult.reason||null,feePaid:inspected.total,registrationComplete:true});
  }catch(e){
   console.error('register-master-group',e);
-  return fail(res,e.status||500,e.status?e.message:'Unable to complete group pre-registration.');
+  return fail(res,e.status||500,e.status?e.message:'We couldn’t complete the group Master Registration. Please review the details and try again.');
  }
 };
