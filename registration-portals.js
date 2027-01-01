@@ -9,7 +9,7 @@ const api=async(path,body={})=>{
 const ORDER=[
  ['symposium-1','01','THE CELESTIAL COUNCIL'],['symposium-2','02','THE INCURSION CONCLAVE'],
  ['junior-quiz','03','DR. STRANGE’S MINDSCAPE'],['senior-quiz','04','THE MYSTERIO EFFECT'],
- ['meme','05','THE QUIP WARS'],['poster-slogan','06','LOKI’D & LOADED'],['surprise-games','07','SURPRISE GAMES']
+ ['meme','05','THE QUIP WARS'],['poster-slogan','06','LOKI’D & LOADED'],['surprise-games','09','SURPRISE GAMES']
 ];
 const FALLBACK=[
  {key:'symposium-1',serial:'01',title:'THE CELESTIAL COUNCIL',description:'The Ripple Effect — General Medicine, Paediatrics and Pathology. Teams of 3–5.',fee:100,team:true,teamMin:3,teamMax:5,requires_abstract:true,enabled:true},
@@ -92,7 +92,7 @@ async function boot(){
    const p=map.get(key);
    return p?{...p,serial:String(p.serial||serial).padStart(2,'0'),displayTitle:p.title||title,...(key==='symposium-1'||key==='symposium-2'?{teamMin:3,teamMax:5}:key==='junior-quiz'?{teamMin:3,teamMax:3}:{teamMin:1,teamMax:1})}:null;
   }).filter(Boolean).filter(x=>x.enabled!==false).filter(x=>auth.master.year==='1st Year'?x.key==='surprise-games':x.key!=='surprise-games');
-  if(live.length) events=live;
+  if(state.ok===true) events=live;
   renderEventChoices();
   $('loaderStatus').textContent='Your details are verified. Please select an event to continue.';
  }catch(e){
