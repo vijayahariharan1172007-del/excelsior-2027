@@ -1,0 +1,12 @@
+/* J.A.R.V.I.S. contextual help — compact, non-blocking and safe-area aware */
+#jarvisGuide{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:9998;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;font-family:Inter,system-ui,sans-serif}
+#jarvisGuideToggle{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:1px solid rgba(105,224,255,.7);background:rgba(3,20,34,.94);color:#dffaff;box-shadow:0 5px 22px rgba(0,0,0,.35),0 0 18px rgba(40,190,255,.22);display:grid;place-items:center;font:700 12px Orbitron,Arial,sans-serif;letter-spacing:.06em;cursor:pointer;touch-action:manipulation}
+#jarvisGuideToggle:focus-visible,#jarvisGuideClose:focus-visible{outline:2px solid #a6f1ff;outline-offset:3px}
+#jarvisGuideCard{pointer-events:auto;width:min(290px,calc(100vw - 28px));max-height:min(30vh,220px);overflow:auto;padding:12px 14px;border:1px solid rgba(95,216,255,.4);border-radius:13px;background:rgba(3,15,27,.97);color:#e8faff;box-shadow:0 12px 34px rgba(0,0,0,.4),0 0 22px rgba(25,168,225,.12);opacity:0;transform:translateY(7px);visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s}
+#jarvisGuideCard.open{opacity:1;transform:none;visibility:visible}
+#jarvisGuideHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:5px;color:#72dfff;font:700 9px Orbitron,Arial,sans-serif;letter-spacing:.12em}
+#jarvisGuideClose{border:0;background:transparent;color:#9edff2;font-size:18px;line-height:1;padding:2px 4px;cursor:pointer}
+#jarvisGuideMessage{font-size:12px;line-height:1.5;color:#d8eff8;overflow-wrap:anywhere}
+#jarvisGuideHint{margin-top:6px;color:#76a8bd;font-size:10px;line-height:1.4}
+@media(max-width:520px){#jarvisGuide{right:max(9px,env(safe-area-inset-right));bottom:max(9px,env(safe-area-inset-bottom))}#jarvisGuideToggle{width:42px;height:42px}#jarvisGuideCard{max-height:24vh;padding:10px 12px}#jarvisGuideMessage{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#jarvisGuideCard{transition:none}}
