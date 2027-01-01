@@ -90,14 +90,12 @@ document.querySelectorAll('.jarvis-links button').forEach(btn=>btn.addEventListe
 
 document.querySelectorAll('.command-node').forEach(btn=>btn.addEventListener('click',()=>{
   const target=btn.dataset.target;
-  if(target==='HOME'){closeJarvis();return;}
-  if(target==='REGISTRATIONS'){location.href='registration.html';return;}
-  if(target==='PROFILE'){location.href='profile.html';return;}
-  if(target==='EVENTS'){location.href='events.html';return;}
-  if(target==='BROCHURE'){openBrochure();return;}
-  if(target==='CONTACTS'){location.href='contact.html';return;}
-  btn.textContent=target+' // LOADING';
-  setTimeout(()=>{btn.textContent=target},650);
+  btn.classList.add('is-launching');
+  if(target==='HOME'){setTimeout(closeJarvis,220);return;}
+  const destinations={REGISTRATIONS:'registration.html',PROFILE:'profile.html',EVENTS:'events.html',CONTACTS:'contact.html'};
+  if(destinations[target]){setTimeout(()=>{location.href=destinations[target]},260);return;}
+  if(target==='BROCHURE'){setTimeout(openBrochure,260);return;}
+  setTimeout(()=>{btn.classList.remove('is-launching')},420);
 }));
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(panel.classList.contains('open'))close.click();if(jarvisPanel.classList.contains('open'))closeJarvis();}if(e.key==='Enter'&&!panel.classList.contains('open')&&!jarvisPanel.classList.contains('open'))openPortal()});
