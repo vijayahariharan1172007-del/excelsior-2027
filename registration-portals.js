@@ -85,7 +85,7 @@ async function boot(){
   const map=new Map((state.events||[]).map(x=>[x.key,x]));
   const live=ORDER.map(([key,serial,title])=>{
    const p=map.get(key);
-   return p?{...p,serial:String(p.serial||serial).padStart(2,'0'),displayTitle:title,...(key==='symposium-1'||key==='symposium-2'?{teamMin:3,teamMax:5}:key==='junior-quiz'?{teamMin:3,teamMax:3}:{teamMin:1,teamMax:1})}:null;
+   return p?{...p,serial:String(p.serial||serial).padStart(2,'0'),displayTitle:p.title||title,...(key==='symposium-1'||key==='symposium-2'?{teamMin:3,teamMax:5}:key==='junior-quiz'?{teamMin:3,teamMax:3}:{teamMin:1,teamMax:1})}:null;
   }).filter(Boolean).filter(x=>x.enabled!==false).filter(x=>auth.master.year==='1st Year'?x.key==='surprise-games':x.key!=='surprise-games');
   if(live.length) events=live;
   renderEventChoices();
@@ -126,7 +126,7 @@ function presentationForEvent(e){
  if(key==='symposium-1'||key==='symposium-2'){
   return {
    summary:key==='symposium-1'?'The Ripple Effect — how one disease disrupts other systems.':'From Anatomy to Intervention.',
-   details:[['FORMAT','Academic symposium'],['TEAM SIZE','3–5 members'],['REGISTRATION FEE','₹'+fee+' per abstract'],['SUBJECTS',key==='symposium-1'?'General Medicine • Paediatrics • Pathology':'General Surgery • Obstetrics & Gynaecology']],
+   details:[['FORMAT','Academic symposium'],['TEAM SIZE','3–5 members'],['REGISTRATION FEE','₹'+fee+' per team'],['SUBJECTS',key==='symposium-1'?'General Medicine • Paediatrics • Pathology':'General Surgery • Obstetrics & Gynaecology']],
    eligibility:'II Year, III Year, Final Year Part 1 and Final Year Part 2 MBBS students. Inter-batch teams are permitted.',
    notes:['One PDF abstract per team • Maximum 500 words.','Times New Roman, 14 pt • 1.5 line spacing.','Do not include participant names or contact details in the abstract.']
   };
@@ -164,7 +164,7 @@ function presentationForEvent(e){
 }
 function showEventDetails(key){
  const e=events.find(x=>x.key===key);if(!e)return;
- const o=ensureEventDetailOverlay(),view=presentationForEvent(e);
+ const o=ensureEventDetailOverlay(),view=presentationForEvent(e);if(e.description)view.summary=String(e.description);if(e.note)view.notes=String(e.note).split(/(?<=[.!?])\\s+/).filter(Boolean).slice(0,6);
  o.dataset.key=key;o.style.setProperty('--detail-accent',e.accent||'#2867df');
  o.querySelector('.event-detail-eyebrow').textContent='EVENT '+String(e.serial||'01').padStart(2,'0')+' // EXCELSIOR’27';
  o.querySelector('h2').textContent=e.displayTitle||e.title;
