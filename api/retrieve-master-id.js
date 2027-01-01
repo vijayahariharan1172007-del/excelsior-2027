@@ -1,6 +1,6 @@
 const crypto=require('crypto');
 const {supabase,ok,fail}=require('../lib/server');
-const normalizePhone=v=>String(v??'').replace(/\\D/g,'').slice(-10);
+const normalizePhone=v=>String(v??'').replace(/\D/g,'').slice(-10);
 const normalizeEmail=v=>String(v??'').trim().toLowerCase();
 const hash=v=>crypto.createHash('sha256').update(String(v)).digest('hex');
 const ipOf=req=>{
@@ -18,7 +18,7 @@ module.exports=async(req,res)=>{
  try{
   if(req.method!=='POST')return fail(res,405,'Method not allowed');
   const b=req.body||{},email=normalizeEmail(b.email),phone=normalizePhone(b.phone||b.mobile);
-  if(!/^[a-z0-9._%+-]+@gmail\\.com$/.test(email)||phone.length!==10)
+  if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)||phone.length!==10)
    return fail(res,400,'Enter your registered Gmail address and 10-digit mobile number.');
   const ipHash=hash('ip:'+ipOf(req)),pairHash=hash('recovery:'+email+':'+phone);
   const [pairAttempts,ipAttempts]=await Promise.all([
