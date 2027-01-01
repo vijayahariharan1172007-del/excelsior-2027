@@ -18,7 +18,7 @@ const FALLBACK=[
  {key:'senior-quiz',serial:'04',title:'THE MYSTERIO EFFECT',description:'Individual e-poster creation competition covering ENT and Ophthalmology.',fee:0,team:false,requires_abstract:true,enabled:true},
  {key:'meme',serial:'05',title:'THE QUIP WARS',subtitle:'SLOGAN WRITING • INDIVIDUAL',description:'Individual slogan writing competition on Community Medicine.',note:'Free online event. Maximum 2 slogans per participant; 15–20 words each; English or Tamil.',fee:0,team:false,requires_abstract:false,enabled:true},
  {key:'poster-slogan',serial:'06',title:'LOKI’D & LOADED',subtitle:'MEME CREATION • INDIVIDUAL',description:'Individual meme creation competition on Community Medicine.',note:'Free online event. Maximum 2 entries per participant. Original and medically responsible content only; credit copyrighted material.',fee:0,team:false,requires_abstract:true,enabled:true},
- {key:'surprise-games',serial:'09',title:'SURPRISE GAMES',subtitle:'FIRST YEAR MBBS • FREE ENTRY',description:'A series of fun activities exclusively for First Year MBBS students at Velammal Medical College.',note:'Free entry. Only First Year MBBS participants are eligible.',fee:0,team:false,teamMin:1,teamMax:1,requires_abstract:false,enabled:true}
+ {key:'surprise-games',serial:'07',title:'SURPRISE GAMES',subtitle:'FIRST YEAR MBBS • FREE ENTRY',description:'A series of fun activities exclusively for First Year MBBS students at Velammal Medical College.',note:'Free entry. Only First Year MBBS participants are eligible.',fee:0,team:false,teamMin:1,teamMax:1,requires_abstract:false,enabled:true}
 ];
 let events=[...FALLBACK],current=null,auth=null,paymentUpiId='',siteMessages={};
 const phone=v=>String(v??'').replace(/\D/g,'').slice(-10);
