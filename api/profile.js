@@ -49,7 +49,7 @@ module.exports=async(req,res)=>{
               from:"EXCELSIOR'27 Security <"+sender+">",
               to:master.data.email,
               subject:"EXCELSIOR'27 — Participant profile accessed",
-              text:"Hello "+master.data.full_name+",\\n\\nYour EXCELSIOR'27 participant profile was accessed at "+when+" (IST). If this was not you, please contact the event organisers.\\n\\nThis is an automatic security notification.",
+              text:"Hello "+master.data.full_name+",\n\nYour EXCELSIOR'27 participant profile was accessed at "+when+" (IST). If this was not you, please contact the event organisers.\n\nThis is an automatic security notification.",
               html:'<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#172b61"><h2>EXCELSIOR’27 PROFILE ACCESS</h2><p>Hello, '+String(master.data.full_name||'Participant').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'.</p><p>Your participant profile was accessed at <strong>'+when+' IST</strong>.</p><p>If this was not you, contact the EXCELSIOR’27 organisers.</p><small>Automatic security notification. Do not reply.</small></div>'
             });
             sent=true;
