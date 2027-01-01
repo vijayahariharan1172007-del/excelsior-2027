@@ -70,7 +70,7 @@ async function loadLiveEventContent() {
               label === 'FINALS FEE' ? [label, '₹' + finalFee[1] + ' per qualified team'] : [label, value]
             );
           }
-          if (portal.note) data.points = String(portal.note).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 5);
+          if (portal.note != null) data.points = String(portal.note).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 5);
         }
         const title = section.querySelector('h2');
         const stoneName = section.querySelector('.stone-name');
