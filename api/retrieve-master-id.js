@@ -28,15 +28,20 @@ module.exports=async(req,res)=>{
   if(pairAttempts>=5||ipAttempts>=20)
    return fail(res,429,'Too many recovery attempts. Please try again later.');
   const audit=await supabase.from('user_auth_events').insert([
-   {destination:pairHash,kind:'master_recovery_attempt',success:true},
-   {destination:ipHash,kind:'master_recovery_ip_attempt',success:true}
-  ]);
+   {destination:pairHash,kind:'master_recovery_attempt',success:false},
+   {destination:ipHash,kind:'master_recovery_ip_attempt',success:false}
+  ]).select('id');
   if(audit.error)throw audit.error;
   const {data,error}=await supabase.from('master_registrations')
    .select('master_id,full_name,email,phone').eq('email',email).limit(2);
   if(error)throw error;
   const match=data?.length===1&&normalizeEmail(data[0].email)===email&&normalizePhone(data[0].phone)===phone?data[0]:null;
   if(!match)return fail(res,401,'Unable to verify those details. Check your registered Gmail and mobile number, then try again.');
+  const ids=(audit.data||[]).map(x=>x.id).filter(Boolean);
+  if(ids.length){
+   const marked=await supabase.from('user_auth_events').update({success:true}).in('id',ids);
+   if(marked.error)console.error('Recovery success audit update failed:',marked.error.message);
+  }
   return ok(res,{ok:true,masterId:match.master_id,name:match.full_name});
  }catch(e){
   console.error('Master ID recovery failed:',e?.message||e);
