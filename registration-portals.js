@@ -20,7 +20,7 @@ const FALLBACK=[
  {key:'poster-slogan',serial:'06',title:'LOKI’D & LOADED',description:'Individual meme creation competition on Community Medicine.',fee:0,team:false,requires_abstract:false,enabled:true},
  {key:'surprise-games',serial:'07',title:'SURPRISE GAMES',description:'Free academic games exclusively for First Year MBBS students.',fee:0,team:false,teamMin:1,teamMax:1,requires_abstract:false,enabled:true}
 ];
-let events=[...FALLBACK],current=null,auth=null,paymentUpiId='';
+let events=[...FALLBACK],current=null,auth=null,paymentUpiId='',siteMessages={};
 const phone=v=>String(v??'').replace(/\D/g,'').slice(-10);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function showSection(id){['identityGate','portalShell','paymentGate'].forEach(x=>$(x).hidden=x!==id)}
@@ -82,6 +82,11 @@ async function boot(){
  try{
   const state=await api('public-registration-state');
   paymentUpiId=String(state.paymentUpiId||'').trim();
+  try{
+   const content=await api('public-content');
+   for(const row of content.pages||[]){if(row.key==='event-registration-success'&&row.enabled!==false){try{siteMessages.event_registration_success=JSON.parse(row.content||'{}')}catch{siteMessages.event_registration_success={standard:String(row.content||'')}}}}
+  }catch{}
+
   const map=new Map((state.events||[]).map(x=>[x.key,x]));
   const live=ORDER.map(([key,serial,title])=>{
    const p=map.get(key);
@@ -301,9 +306,12 @@ async function completeRegistration(utr=''){
    :'Your event registration has been received successfully. Keep your registered Gmail and mobile number for event updates.';
   const expectedEmails=current.team?(current.verifiedTeam||[]).length+1:1;
   const sentEmails=Number(created.emailSentCount||0);
+  const customMessages=siteMessages.event_registration_success||{};
+  const messageKey=current.key==='symposium-1'||current.key==='symposium-2'?'team':current.requires_abstract?'submission':'standard';
+  if(customMessages[messageKey])registrationMessage=String(customMessages[messageKey]);
   const emailMessage=sentEmails===expectedEmails
-   ?'Confirmation email sent to '+sentEmails+' participant(s).'
-   :'Confirmation email sent to '+sentEmails+' of '+expectedEmails+' participant(s). '+(created.emailFailureReason||'Please check Gmail settings or contact the organisers.');
+   ?String(customMessages.email_sent||('Confirmation email sent to '+sentEmails+' participant(s).'))
+   :String(customMessages.email_failed||('Confirmation email sent to '+sentEmails+' of '+expectedEmails+' participant(s). '+(created.emailFailureReason||'Please check Gmail settings or contact the organisers.')));
   $('successMessage').textContent=registrationMessage+' '+emailMessage;
   $('successTeamSummary').textContent=current.team?(String((current.verifiedTeam||[]).length+1)+' MEMBERS'):'INDIVIDUAL';
   $('successFeeSummary').textContent=fee?'₹'+fee.toLocaleString('en-IN')+' · UTR SUBMITTED':'FREE';
