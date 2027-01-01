@@ -33,7 +33,7 @@ module.exports=async(req,res)=>{try{
  for(const [k,v] of Object.entries(rawCustomFields)){const key=String(k||'').trim();if(!key||key.length>64)continue;if(Object.keys(customFields).length>=30)break;const value=typeof v==='string'?v.trim():String(v??'').trim();if(value.length>500)return fail(res,400,'A custom field value is too long');customFields[key]=value;}
  const access=await verifyProof(b.accessToken,'access');
  if(!access||access.masterId!==id||access.name!==name||digits(access.phone)!==phone)return fail(res,403,'Registration access verification expired. Please verify your Master ID again.');
- const m=await supabase.from('master_registrations').select('*').eq('master_id',id).maybeSingle();if(!m.data||m.data.full_name!==name||digits(m.data.phone)!==phone)return fail(res,403,'Identity verification failed');
+ const m=await supabase.from('master_registrations').select('*').eq('master_id',id).maybeSingle();if(!m.data||m.data.full_name!==name||digits(m.data.phone)!==phone||String(m.data.email||'').toLowerCase()!==String(access.email||'').toLowerCase())return fail(res,403,'Identity verification failed');
  const p=await supabase.from('registration_portals').select('*').eq('key',eventKey).eq('enabled',true).maybeSingle();if(!p.data)return fail(res,404,'Registration portal unavailable');
  if(eventKey==='pre-registration')return fail(res,400,'Use the pre-registration portal for Master ID creation.');
  if(String(m.data.year||'').trim()==='1st Year'&&eventKey!=='surprise-games')return fail(res,403,'First Year students may register only for Surprise Games.');\n if(eventKey==='surprise-games'&&String(m.data.year||'').trim()!=='1st Year')return fail(res,403,'SURPRISE GAMES registration is free but available only to First Year MBBS students.');
