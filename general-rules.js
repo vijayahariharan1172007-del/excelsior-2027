@@ -14,7 +14,7 @@ container.addEventListener('click',e=>{const box=e.target.closest('.rule-box');i
 const jarvisBtn=document.getElementById('jarvisBtn'),panel=document.getElementById('jarvisPanel'),close=document.getElementById('jarvisClose');
 function openJarvis(){panel.classList.add('open');panel.setAttribute('aria-hidden','false')}function closeJarvis(){panel.classList.remove('open');panel.setAttribute('aria-hidden','true')}
 jarvisBtn.addEventListener('click',openJarvis);close.addEventListener('click',closeJarvis);panel.addEventListener('click',e=>{if(e.target===panel)closeJarvis()});
-const routes={'HOME':'site.html','EVENTS':'events.html','BROCHURE':'general-rules.html','REGISTRATIONS':'registration.html','PROFILE':'profile.html','CONTACTS':'contact.html'};
+const routes={'HOME':'site.html','EVENTS':'events.html','BROCHURE':'brochure.html','REGISTRATIONS':'registration.html','PROFILE':'profile.html','CONTACTS':'contact.html'};
 document.querySelectorAll('.page-link').forEach(a=>a.addEventListener('click',e=>{const href=a.getAttribute('href');if(href){e.preventDefault();location.href=href}}));
 document.querySelectorAll('.jarvis-links button').forEach(btn=>btn.addEventListener('click',()=>{const t=btn.dataset.target;if(t==='BROCHURE'){closeJarvis();return}if(routes[t]){closeJarvis();location.href=routes[t]}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeJarvis()});
