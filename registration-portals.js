@@ -16,9 +16,9 @@ const FALLBACK=[
  {key:'symposium-2',serial:'02',title:'THE INCURSION CONCLAVE',description:'From Anatomy to Intervention — General Surgery and Obstetrics & Gynaecology. Teams of 3–5.',fee:100,team:true,teamMin:3,teamMax:5,requires_abstract:true,enabled:true},
  {key:'junior-quiz',serial:'03',title:'DR. STRANGE’S MINDSCAPE',description:'The Domino Effect academic team challenge. Exactly 3 members; prelims ₹100/team.',fee:100,team:true,teamMin:3,teamMax:3,requires_abstract:false,enabled:true},
  {key:'senior-quiz',serial:'04',title:'THE MYSTERIO EFFECT',description:'Individual e-poster creation competition covering ENT and Ophthalmology.',fee:0,team:false,requires_abstract:true,enabled:true},
- {key:'meme',serial:'05',title:'THE QUIP WARS',description:'Individual slogan writing competition on Community Medicine.',fee:0,team:false,requires_abstract:true,enabled:true},
- {key:'poster-slogan',serial:'06',title:'LOKI’D & LOADED',description:'Individual meme creation competition on Community Medicine.',fee:0,team:false,requires_abstract:false,enabled:true},
- {key:'surprise-games',serial:'07',title:'SURPRISE GAMES',description:'Free academic games exclusively for First Year MBBS students.',fee:0,team:false,teamMin:1,teamMax:1,requires_abstract:false,enabled:true}
+ {key:'meme',serial:'05',title:'THE QUIP WARS',subtitle:'SLOGAN WRITING • INDIVIDUAL',description:'Individual slogan writing competition on Community Medicine.',note:'Free online event. Maximum 2 slogans per participant; 15–20 words each; English or Tamil.',fee:0,team:false,requires_abstract:false,enabled:true},
+ {key:'poster-slogan',serial:'06',title:'LOKI’D & LOADED',subtitle:'MEME CREATION • INDIVIDUAL',description:'Individual meme creation competition on Community Medicine.',note:'Free online event. Maximum 2 entries per participant. Original and medically responsible content only; credit copyrighted material.',fee:0,team:false,requires_abstract:true,enabled:true},
+ {key:'surprise-games',serial:'09',title:'SURPRISE GAMES',subtitle:'FIRST YEAR MBBS • FREE ENTRY',description:'A series of fun activities exclusively for First Year MBBS students at Velammal Medical College.',note:'Free entry. Only First Year MBBS participants are eligible.',fee:0,team:false,teamMin:1,teamMax:1,requires_abstract:false,enabled:true}
 ];
 let events=[...FALLBACK],current=null,auth=null,paymentUpiId='',siteMessages={};
 const phone=v=>String(v??'').replace(/\D/g,'').slice(-10);
@@ -150,6 +150,14 @@ function presentationForEvent(e){
    details:[['FORMAT','Individual'],['REGISTRATION FEE','FREE'],['SUBJECTS','ENT • Ophthalmology'],['SUBMISSION','Portrait • A4/PDF suggested']],
    eligibility:'Second Year, Final Year Part 1 and Final Year Part 2 MBBS students. First Year students are not eligible.',
    notes:['Maximum 10 MB upload size in this portal.','Posters must be original and scientifically accurate.']
+  };
+ }
+ if(key==='surprise-games'){
+  return {
+   summary:'A series of fun activities exclusively for First Year MBBS students.',
+   details:[['FORMAT','Individual game registration'],['REGISTRATION FEE','FREE'],['ELIGIBILITY','First Year MBBS only'],['DATE','28 January 2027'],['VENUE','Velammal Medical College']],
+   eligibility:'Only participants recorded as First Year MBBS are eligible. Second Year, Third Year, Final Year and Intern registrations are not accepted.',
+   notes:['Register using your existing Master ID.','Follow the instructions announced by the game coordinators at the venue.']
   };
  }
  if(key==='meme'){
