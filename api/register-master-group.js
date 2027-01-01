@@ -1,6 +1,6 @@
 const crypto=require('crypto');
 const QRCode=require('qrcode');
-const {supabase,ok,fail,getMailer,getRuntimeSecret}=require('../lib/server');
+const {supabase,ok,fail,getMailer,getRuntimeSecret,verifyProof}=require('../lib/server');
 const FEE_PER_PERSON=50;
 async function getPaymentUpiId(){const r=await supabase.from('system_settings').select('value_json').eq('key','payment_upi_id').maybeSingle();if(r.error)throw r.error;const value=r.data?.value_json;return typeof value==='string'?value:String(value?.upi_id||'').trim();}
 const normalizePhone=v=>String(v??'').replace(/\D/g,'').slice(-10);
@@ -18,7 +18,7 @@ function cleanParticipants(input){
   if(!years.has(year))throw Object.assign(new Error('Select the year for participant '+(i+1)+'.'),{status:400});
   if(seenEmail.has(email)||seenPhone.has(phone))throw Object.assign(new Error('Duplicate Gmail or mobile number found inside this form.'),{status:409});
   seenEmail.add(email);seenPhone.add(phone);
-  return {name,email,phone:'+91'+phone,year};
+  return {name,email,phone:'+91'+phone,year,emailProof:String(p?.emailProof||'')};
  });
 }
 async function inspectParticipants(people){
@@ -88,6 +88,7 @@ module.exports=async(req,res)=>{
   const utr=String(body.utr||'').trim();
   if(inspected.total>0&&!/^[A-Za-z0-9\-/]{6,40}$/.test(utr))return fail(res,400,'Enter a valid 6–40 character UTR / transaction reference.');
   const newPeople=people.filter((p,i)=>inspected.results[i].status==='new');
+  for(const p of newPeople){const proof=await verifyProof(p.emailProof,'master_email_verified');if(!proof||String(proof.email||'').toLowerCase()!==p.email)return fail(res,403,'Verify each new participant Gmail using the OTP sent to that address before completing Master Registration.');}
   const rows=[];const newIds=new Map();const generatedIds=new Set();
   for(const p of newPeople){
    let masterId='',found=false;
@@ -98,7 +99,7 @@ module.exports=async(req,res)=>{
     if(!exists.data&&!generatedIds.has(candidate)){masterId=candidate;generatedIds.add(candidate);found=true;break}
    }
    if(!found)throw new Error('Unable to generate a unique registration reference. Please try again.');
-   newIds.set(p.email,masterId);rows.push({master_id:masterId,full_name:p.name,email:p.email,phone:p.phone,year:p.year,pre_utr:utr||null,pre_payment_status:'submitted',pre_registration_status:'approved',pre_approved_at:new Date().toISOString(),pre_approved_by:'auto-approval: UTR submitted',email_verified:false,phone_verified:false});
+   newIds.set(p.email,masterId);rows.push({master_id:masterId,full_name:p.name,email:p.email,phone:p.phone,year:p.year,pre_utr:utr||null,pre_payment_status:'submitted',pre_registration_status:'approved',pre_approved_at:new Date().toISOString(),pre_approved_by:'auto-approval: UTR submitted',email_verified:true,phone_verified:false});
   }
   if(rows.length){
    const inserted=await supabase.from('master_registrations').insert(rows);
