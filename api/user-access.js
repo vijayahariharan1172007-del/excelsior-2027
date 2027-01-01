@@ -21,8 +21,8 @@ module.exports=async(req,res)=>{try{
   .select('master_id,full_name,email,phone,year,pre_payment_status,pre_registration_status,official_gmail_sent_at')
   .eq('master_id',masterId).maybeSingle();
  if(error)throw error;
- if(!master||digits(master.phone)!==phone)
-  return fail(res,401,'Master ID or registered mobile number is incorrect. Please check and try again.');
+ if(!master||String(master.email||'').trim().toLowerCase()!==email||digits(master.phone)!==phone)
+  return fail(res,401,'Registered Gmail or mobile number is incorrect. Please check and try again.');
  const sessionMinutes=30,sessionExpiresAt=Date.now()+sessionMinutes*60000;
  const accessToken=await signProof('access',{masterId:master.master_id,name:master.full_name,phone:master.phone},sessionMinutes*60000);
  return ok(res,{ok:true,accessToken,master:masterPayload(master),sessionMinutes,sessionExpiresAt});
