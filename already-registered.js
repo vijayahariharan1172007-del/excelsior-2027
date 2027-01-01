@@ -15,11 +15,11 @@
  const verify=async()=>{
   card.hidden=true;setStatus('');
   const gmail=String(email.value||'').trim().toLowerCase(),mobile=normalizePhone(phone.value);email.value=gmail;
-  if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(gmail)){setStatus('Enter your registered Gmail address.','error');email.focus();return}
-  if(mobile.length!==10){setStatus('Enter your registered 10-digit mobile number.','error');phone.focus();return}
-  phone.value=mobile;setButton(true,'VERIFYING…');setStatus('Checking registered Gmail and mobile…');
-  try{const r=await api({email:gmail,phone:mobile});if(!r.accessToken||!r.master?.masterId)throw Error('Secure participant session was not returned.');localStorage.setItem('exc_portal_access',JSON.stringify({accessToken:r.accessToken,master:r.master,expiresAt:Number(r.sessionExpiresAt||Date.now()+1800000)}));$('recognizedName').textContent=r.master.name||'Participant';card.hidden=false;setStatus('Participant recognised. Click ENTER EVENT PORTAL to continue.','ok');setButton(false,'VERIFIED ✓')}
-  catch(e){setStatus(e.message||'Invalid registered Gmail or mobile number.','error');setButton(false,'VERIFY PARTICIPANT →')}
+  if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(gmail)){setStatus('Please enter the Gmail address you used for Master Registration.','error');email.focus();return}
+  if(mobile.length!==10){setStatus('Please enter the 10-digit mobile number linked to your Master Registration.','error');phone.focus();return}
+  phone.value=mobile;setButton(true,'VERIFYING…');setStatus('Securely checking your registered Gmail address and mobile number…');
+  try{const r=await api({email:gmail,phone:mobile});if(!r.accessToken||!r.master?.masterId)throw Error('Secure participant session was not returned.');localStorage.setItem('exc_portal_access',JSON.stringify({accessToken:r.accessToken,master:r.master,expiresAt:Number(r.sessionExpiresAt||Date.now()+1800000)}));$('recognizedName').textContent=r.master.name||'Participant';card.hidden=false;setStatus('Your participant details have been verified. Select “Enter Event Portal” to continue.','ok');setButton(false,'VERIFIED ✓')}
+  catch(e){setStatus(e.message||'We couldn’t verify those details. Please check that your Gmail address and mobile number match your Master Registration.','error');setButton(false,'VERIFY PARTICIPANT →')}
  };
  btn.addEventListener('click',verify);$('enterEventPortal').addEventListener('click',()=>location.href='registration-portals.html');
  phone.addEventListener('keydown',e=>{if(e.key==='Enter')verify()});email.addEventListener('keydown',e=>{if(e.key==='Enter')phone.focus()});
