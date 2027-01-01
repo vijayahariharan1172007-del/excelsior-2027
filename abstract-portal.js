@@ -12,7 +12,7 @@
  const sessionApi=async(body)=>{
    const r=await fetch('/api/user-access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
    const j=await r.json().catch(()=>({}));
-   if(!r.ok||j.ok===false)throw Error(j.error||'Session expired');
+   if(!r.ok||j.ok===false)throw Error(j.error||'Your secure session has expired. Please verify your participant details again.');
    return j;
  };
  const readSession=()=>{try{return JSON.parse(localStorage.getItem(accessKey)||'null')}catch{return null}};
@@ -31,7 +31,7 @@
    else if(eventText.includes('slogan')||eventText.includes('meme')) guidance='PDF is preferred for Slogan & Meme. Other file formats can also be submitted and will be reviewed.';
    else if(eventText.includes('symposium')) guidance='PDF is preferred for Symposium. Other file formats can also be submitted and will be reviewed.';
    showMessage(e.submitted?'A submission has already been received for this event.':guidance);
-   $('submissionFile').value='';$('submissionFileName').textContent='NO FILE SELECTED';
+   $('submissionFile').value='';$('submissionFileName').textContent='No file selected';
    const disabled=!!e.submitted;
    $('submissionFile').disabled=disabled;$('submitAbstract').disabled=disabled;
  }
@@ -53,7 +53,7 @@
 
  $('submissionFile').onchange=()=>{
    const f=$('submissionFile').files?.[0];
-   $('submissionFileName').textContent=f?`${f.name} • ${(f.size/1024/1024).toFixed(2)} MB`:'NO FILE SELECTED';
+   $('submissionFileName').textContent=f?`${f.name} • ${(f.size/1024/1024).toFixed(2)} MB`:'No file selected';
  };
 
  $('submitAbstract').onclick=async()=>{
@@ -72,8 +72,8 @@
      if(!up.ok){const detail=await up.text().catch(()=> '');throw Error(detail||'FILE UPLOAD FAILED');}
      await api({action:'submit',accessToken:auth.accessToken,masterId:auth.master.masterId,eventKey,filePath:u.path,fileName:file.name,fileType:file.type||'application/octet-stream',fileSize:file.size});
      if(current)current.submitted=true;
-     showMessage('FILE UPLOADED • SUBMISSION RECEIVED • AWAITING REVIEW.');
-     $('submissionFile').value='';$('submissionFileName').textContent='SUBMISSION RECEIVED';
+     showMessage('FILE UPLOADED • Submission received • AWAITING REVIEW.');
+     $('submissionFile').value='';$('submissionFileName').textContent='Submission received';
    }catch(e){showMessage(e.message||'Unable to submit file.');$('submitAbstract').disabled=false;}
  };
 
@@ -84,7 +84,7 @@
    }
    try{
      const v=await sessionApi({action:'validate_session',accessToken:stored.accessToken});
-     if(!v.sessionValid)throw Error('Session expired');
+     if(!v.sessionValid)throw Error('Your secure session has expired. Please verify your participant details again.');
      auth={accessToken:stored.accessToken,master:v.master,expiresAt:Number(v.sessionExpiresAt||stored.expiresAt||0)};
      localStorage.setItem(accessKey,JSON.stringify(auth));
      await loadEligible();
