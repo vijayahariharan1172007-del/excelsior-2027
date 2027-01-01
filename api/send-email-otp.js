@@ -2,7 +2,7 @@ const {getMailer,getRuntimeSecret,createOtp,ok,fail}=require('../lib/server');
 module.exports=async(req,res)=>{try{
  if(req.method!=='POST')return fail(res,405,'Method not allowed');
  const email=String(req.body?.email||'').trim().toLowerCase();
- if(!/^[a-z0-9._%+-]+@gmail\\.com$/.test(email))return fail(res,400,'Enter a valid Gmail address.');
+ if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(email))return fail(res,400,'Enter a valid Gmail address.');
  const mailer=await getMailer();if(!mailer)return fail(res,503,'Gmail sender or App Password is not configured.');
  const sender=String(await getRuntimeSecret('gmail_sender',process.env.GMAIL_SENDER||'')).trim();if(!sender)return fail(res,503,'Gmail sender address is not configured.');
  const code=await createOtp('email',email);
