@@ -12,8 +12,8 @@ const ORDER=[
  ['meme','05','THE QUIP WARS'],['poster-slogan','06','LOKI’D & LOADED'],['surprise-games','07','SURPRISE GAMES']
 ];
 const FALLBACK=[
- {key:'symposium-1',serial:'01',title:'THE CELESTIAL COUNCIL',description:'The Ripple Effect — General Medicine, Paediatrics and Pathology. Teams of 4–6.',fee:100,team:true,teamMin:4,teamMax:6,requires_abstract:true,enabled:true},
- {key:'symposium-2',serial:'02',title:'THE INCURSION CONCLAVE',description:'From Anatomy to Intervention — General Surgery and Obstetrics & Gynaecology. Teams of 4–6.',fee:100,team:true,teamMin:4,teamMax:6,requires_abstract:true,enabled:true},
+ {key:'symposium-1',serial:'01',title:'THE CELESTIAL COUNCIL',description:'The Ripple Effect — General Medicine, Paediatrics and Pathology. Teams of 3–5.',fee:100,team:true,teamMin:3,teamMax:5,requires_abstract:true,enabled:true},
+ {key:'symposium-2',serial:'02',title:'THE INCURSION CONCLAVE',description:'From Anatomy to Intervention — General Surgery and Obstetrics & Gynaecology. Teams of 3–5.',fee:100,team:true,teamMin:3,teamMax:5,requires_abstract:true,enabled:true},
  {key:'junior-quiz',serial:'03',title:'DR. STRANGE’S MINDSCAPE',description:'The Domino Effect academic team challenge. Exactly 3 members; prelims ₹100/team.',fee:100,team:true,teamMin:3,teamMax:3,requires_abstract:false,enabled:true},
  {key:'senior-quiz',serial:'04',title:'THE MYSTERIO EFFECT',description:'Individual e-poster creation competition covering ENT and Ophthalmology.',fee:0,team:false,requires_abstract:true,enabled:true},
  {key:'meme',serial:'05',title:'THE QUIP WARS',description:'Individual slogan writing competition on Community Medicine.',fee:0,team:false,requires_abstract:true,enabled:true},
@@ -85,7 +85,7 @@ async function boot(){
   const map=new Map((state.events||[]).map(x=>[x.key,x]));
   const live=ORDER.map(([key,serial,title])=>{
    const p=map.get(key);
-   return p?{...p,serial:String(p.serial||serial).padStart(2,'0'),displayTitle:title,...(key==='symposium-1'||key==='symposium-2'?{teamMin:4,teamMax:6}:key==='junior-quiz'?{teamMin:3,teamMax:3}:{teamMin:1,teamMax:1})}:null;
+   return p?{...p,serial:String(p.serial||serial).padStart(2,'0'),displayTitle:title,...(key==='symposium-1'||key==='symposium-2'?{teamMin:3,teamMax:5}:key==='junior-quiz'?{teamMin:3,teamMax:3}:{teamMin:1,teamMax:1})}:null;
   }).filter(Boolean).filter(x=>x.enabled!==false).filter(x=>x.key!=='surprise-games'||auth.master.year==='1st Year');
   if(live.length) events=live;
   renderEventChoices();
@@ -126,7 +126,7 @@ function presentationForEvent(e){
  if(key==='symposium-1'||key==='symposium-2'){
   return {
    summary:key==='symposium-1'?'The Ripple Effect — how one disease disrupts other systems.':'From Anatomy to Intervention.',
-   details:[['FORMAT','Academic symposium'],['TEAM SIZE','4–6 members'],['REGISTRATION FEE','₹'+fee+' per abstract'],['SUBJECTS',key==='symposium-1'?'General Medicine • Paediatrics • Pathology':'General Surgery • Obstetrics & Gynaecology']],
+   details:[['FORMAT','Academic symposium'],['TEAM SIZE','3–5 members'],['REGISTRATION FEE','₹'+fee+' per abstract'],['SUBJECTS',key==='symposium-1'?'General Medicine • Paediatrics • Pathology':'General Surgery • Obstetrics & Gynaecology']],
    eligibility:'II Year, III Year, Final Year Part 1 and Final Year Part 2 MBBS students. Inter-batch teams are permitted.',
    notes:['One PDF abstract per team • Maximum 500 words.','Times New Roman, 14 pt • 1.5 line spacing.','Do not include participant names or contact details in the abstract.']
   };
