@@ -1,13 +1,13 @@
 (()=>{
   const $=id=>document.getElementById(id);
   const key='exc_portal_access';
-  const masterInput=$('profileVerifyMaster');
+  const emailInput=$('profileVerifyEmail');
   const phoneInput=$('profileVerifyMobile');
   const button=$('profileVerifyBtn');
   const status=$('profileVerifyStatus');
 
   // Fail clearly if the page markup and script ever drift apart again.
-  if(!masterInput||!phoneInput||!button||!status){
+  if(!emailInput||!phoneInput||!button||!status){
     console.error('Profile verification page is missing a required control.');
     return;
   }
@@ -53,7 +53,7 @@
 
     if(!/^EX26-\d{6}$/.test(masterId)){
       status.textContent='ENTER A VALID MASTER ID (EX26-000000).';
-      masterInput.focus();
+      emailInput.focus();
       return;
     }
     if(!/^\d{10}$/.test(phone)){
@@ -63,9 +63,9 @@
     }
 
     button.disabled=true;
-    status.textContent='VERIFYING MASTER ID AND MOBILE NUMBER…';
+    status.textContent='VERIFYING GMAIL AND MOBILE NUMBER…';
     try{
-      const result=await api({masterId,phone});
+      const result=await api({email,phone});
       if(!result.accessToken||!result.master){
         throw new Error('PROFILE ACCESS COULD NOT BE CREATED. PLEASE TRY AGAIN.');
       }
@@ -84,7 +84,7 @@
   };
 
   button.addEventListener('click',verify);
-  [masterInput,phoneInput].forEach(input=>{
+  [emailInput,phoneInput].forEach(input=>{
     input.addEventListener('keydown',event=>{
       if(event.key==='Enter')verify();
     });
