@@ -1,7 +1,14 @@
 const crypto=require('crypto');
 
 const {supabase,ok,fail,getMailer,getRuntimeSecret,verifyProof,queueEmail}=require('../lib/server');
-const FEE_PER_PERSON=50;
+async function getPreRegistrationFee(){
+ const r=await supabase.from('registration_portals').select('fee,enabled').eq('key','pre-registration').maybeSingle();
+ if(r.error)throw r.error;
+ if(!r.data||r.data.enabled===false)throw Object.assign(new Error('Master Registration is currently unavailable.'),{status:503});
+ const fee=Number(r.data.fee);
+ if(!Number.isFinite(fee)||fee<0)throw new Error('Master Registration fee is not configured correctly.');
+ return fee;
+}
 async function getPaymentUpiId(){const r=await supabase.from('system_settings').select('value_json').eq('key','payment_upi_id').maybeSingle();if(r.error)throw r.error;const value=r.data?.value_json;return typeof value==='string'?value:String(value?.upi_id||'').trim();}
 const normalizePhone=v=>String(v??'').replace(/\D/g,'').slice(-10);
 const normalizeEmail=v=>String(v??'').trim().toLowerCase();
@@ -21,7 +28,7 @@ function cleanParticipants(input){
   return {name,email,phone:'+91'+phone,year,emailProof:String(p?.emailProof||'')};
  });
 }
-async function inspectParticipants(people){
+async function inspectParticipants(people,feePerPerson){
  const emails=people.map(p=>p.email),phones=[...new Set(people.flatMap(p=>[p.phone,normalizePhone(p.phone)]))];
  const [byEmail,byPhone]=await Promise.all([
   supabase.from('master_registrations').select('master_id,full_name,email,phone').in('email',emails),
@@ -40,7 +47,7 @@ async function inspectParticipants(people){
  });
  if(results.some(r=>r.status==='conflict'))throw Object.assign(new Error('Some Gmail/mobile details partially match an existing registration. Check the details or contact the registration team.'),{status:409});
  const newCount=results.filter(r=>r.status==='new').length;
- return {results,newCount,total:newCount*FEE_PER_PERSON};
+ return {results,newCount,total:newCount*feePerPerson};
 }
 async function sendConfirmations(people,mailer){
  const queuePending=async reason=>{for(const p of people){try{await queueEmail({to:p.email,subject:"EXCELSIOR'27 — Master Registration successful",text:"Hello "+p.name+",\n\nYour EXCELSIOR'27 Master Registration is complete. Your Master ID is "+p.masterId+". Use your registered Gmail and mobile number to access event registration and your profile.\n\nThank you.",html:'<p>Hello '+esc(p.name)+',</p><p>Your EXCELSIOR’27 Master Registration is complete.</p><p><strong>Master ID: '+esc(p.masterId)+'</strong></p><p>Use your registered Gmail and mobile number to access event registration and your profile.</p>',category:'master-registration',metadata:{masterId:p.masterId},lastError:reason});}catch(queueError){console.error('Unable to queue Master Registration email',queueError?.message||queueError)}}};
@@ -82,8 +89,9 @@ module.exports=async(req,res)=>{
   if(ctrl.data?.public_portal==='maintenance')return fail(res,503,'The registration portal is temporarily undergoing maintenance. Please try again shortly.');
   const pre=await supabase.from('registration_portals').select('enabled').eq('key','pre-registration').maybeSingle();
   if(!pre.data||!pre.data.enabled)return fail(res,503,'Master Registration is temporarily unavailable. Please try again later.');
-  const inspected=await inspectParticipants(people);
-  if(body.action==='check'){const upiId=inspected.total>0?await getPaymentUpiId():null;return ok(res,{ok:true,results:inspected.results.map(({index,status})=>({index,status})),newCount:inspected.newCount,total:inspected.total,feePerPerson:FEE_PER_PERSON,upiId});}
+  const feePerPerson=await getPreRegistrationFee();
+  const inspected=await inspectParticipants(people,feePerPerson);
+  if(body.action==='check'){const upiId=inspected.total>0?await getPaymentUpiId():null;return ok(res,{ok:true,results:inspected.results.map(({index,status})=>({index,status})),newCount:inspected.newCount,total:inspected.total,feePerPerson,upiId});}
   if(body.action!=='submit')return fail(res,400,'Unsupported registration action.');
   const expected=Number(body.expectedTotal);
   if(!Number.isInteger(expected)||expected!==inspected.total)return fail(res,409,'The registration details or fee have changed since your last check. Please review the updated participant status and amount before continuing.');
