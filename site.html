@@ -10,271 +10,56 @@
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="navigation.css">
 <link rel="stylesheet" href="jarvis-hud.css">
 <link rel="stylesheet" href="action-loader.css"><style>
-html,body{min-height:100%;background:#020806}
-  .site-bg{
-    display:block!important;visibility:visible!important;opacity:1!important;
-    position:fixed!important;inset:0!important;z-index:0!important;
-    background:url("./assets/excelsior-bg.svg?v=5") center center/cover no-repeat!important;
-    filter:brightness(.88) contrast(1.08) saturate(1.06)!important;
-    transform:none!important;animation:none!important;
-  }
-  .site-bg::before{
-    content:"";position:absolute;inset:0;
-    background:radial-gradient(circle at 50% 46%,transparent 18%,rgba(0,8,5,.08) 42%,rgba(0,4,3,.58) 100%);
-  }
-  .brand-lockup{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important}
-  .brand-logo{width:52px!important;height:52px!important;border-radius:50%!important;overflow:hidden!important;background:rgba(0,10,6,.42)!important;border:1px solid rgba(170,255,190,.34)!important;box-shadow:0 0 16px rgba(83,255,160,.22),inset 0 0 12px rgba(83,255,160,.10)!important;flex:0 0 52px!important}
-  .brand-logo img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
-  .brand-copy{display:flex!important;flex-direction:column!important;justify-content:center!important}
-  .brand-copy strong{font-family:Cinzel,Georgia,serif!important;font-size:clamp(.9rem,2vw,1.2rem)!important;letter-spacing:.16em!important;color:#f3ead0!important;text-shadow:0 1px 4px #000,0 0 10px rgba(83,255,160,.25)!important}
-  .brand-copy small{display:none!important}
-  .excelsior-home{position:relative!important;z-index:5!important;min-height:calc(100svh - 82px);display:block!important;overflow:hidden!important}
-  .home-title{
-    position:absolute;z-index:12;top:9%;left:50%;transform:translateX(-50%);
-    width:min(92vw,900px);text-align:center;pointer-events:none;
-  }
-  .home-title h1{
-    margin:0;font-family:Cinzel,Georgia,serif;font-weight:800;
-    font-size:clamp(2.2rem,6vw,4.8rem);letter-spacing:.09em;color:#f3ead0;
-    text-shadow:0 2px 4px #000,0 0 22px rgba(83,255,160,.42);
-  }
-  .home-title p{
-    margin:.65rem 0 0;font-family:Orbitron,Montserrat,sans-serif;
-    font-size:clamp(.55rem,1.35vw,.9rem);letter-spacing:.34em;color:#cce9cf;
-    text-shadow:0 1px 3px #000,0 0 12px rgba(83,255,160,.3);
-  }
-  /* HOME V19 — fixed command deck directly beneath the EXCELSIOR title */
-  .home-title{top:7%!important}
-  .home-title h1{
-    font-size:clamp(2.55rem,7vw,5.4rem)!important;
-    font-weight:900!important;
-    letter-spacing:.12em!important;
-    line-height:.98!important;
-    text-shadow:0 2px 5px #000,0 0 12px rgba(243,234,208,.22),0 0 30px rgba(83,255,160,.48)!important;
-  }
-  .home-title p{
-    margin-top:.9rem!important;
-    font-size:clamp(.58rem,1.45vw,.95rem)!important;
-    font-weight:700!important;
-    letter-spacing:.42em!important;
-    color:#d7f0da!important;
-  }
-  .portal-panel{
-    position:fixed!important;inset:auto!important;left:50%!important;top:28%!important;
-    transform:translateX(-50%)!important;width:min(94vw,760px)!important;height:auto!important;
-    min-height:0!important;display:block!important;padding:0!important;
-    background:transparent!important;backdrop-filter:none!important;
-    opacity:1!important;visibility:visible!important;pointer-events:auto!important;
-    overflow:visible!important;z-index:20!important;
-  }
-  .portal-command{width:min(700px,94vw)!important;max-height:none!important;margin:0 auto!important;padding:20px 22px 18px!important}
-  .portal-topline{margin-bottom:14px!important}.portal-topline small{display:none!important}
-  .command-node{height:56px!important;min-height:56px!important}.command-node small{margin-top:6px!important}
-  .portal-command-status{display:none!important}
-  @media(max-width:680px){
-    .home-title{top:6%!important}
-    .home-title h1{font-size:clamp(2.15rem,11vw,3.45rem)!important;letter-spacing:.07em!important}
-    .home-title p{font-size:clamp(.44rem,2.1vw,.68rem)!important;letter-spacing:.22em!important}
-    .portal-panel{top:27%!important;width:96vw!important}
-    .portal-command{width:94vw!important;padding:17px 14px 14px!important}
-    .command-nodes{gap:7px!important}
-    .command-node{height:52px!important;min-height:52px!important;padding-left:62px!important}
-    .command-node .node-icon{left:14px!important;width:27px!important;height:27px!important}
-    .command-node b{font-size:8px!important}.command-node small{font-size:4px!important;margin-top:4px!important}
-  }
-  @media(max-width:680px){
-    .excelsior-home{min-height:calc(100svh - 74px)!important}
-    .brand-lockup{gap:7px!important}
-    .brand-logo{width:42px!important;height:42px!important;flex-basis:42px!important}
-    .brand-copy strong{font-size:.78rem!important;letter-spacing:.13em!important}
-    .home-title{top:7%}
-    .home-title h1{font-size:clamp(2rem,10vw,3.25rem);letter-spacing:.06em}
-    .home-title p{font-size:clamp(.42rem,2vw,.62rem);letter-spacing:.22em}
-    .excelsior-home .enter-zone{top:76%!important;width:94vw!important}
-    .excelsior-home .excelsior-access{width:90vw!important;height:88px!important}
-    .excelsior-home .access-copy strong{font-size:clamp(1rem,5vw,1.5rem)!important}
-  }
-
-/* Consolidated original style section */
-
-/* EXCELSIOR HOME — clean cinematic command deck */
-.site-bg{
-  background:#020806!important;
-  background-image:
-    radial-gradient(circle at 50% 28%,rgba(20,255,105,.10),transparent 26%),
-    radial-gradient(circle at 12% 70%,rgba(0,255,110,.07),transparent 28%),
-    radial-gradient(circle at 88% 65%,rgba(0,255,110,.06),transparent 28%)!important;
-  filter:none!important;
-}
-.site-bg::before{
-  content:""!important;
-  position:absolute;inset:0;
-  background:
-    repeating-linear-gradient(115deg,transparent 0 90px,rgba(90,255,140,.018) 91px 92px),
-    radial-gradient(ellipse at 50% 50%,transparent 35%,rgba(0,0,0,.65) 100%);
-}
-.home-title h1{
-  position:relative;
-  background:none!important;
-  -webkit-background-clip:initial!important;
-  background-clip:initial!important;
-  -webkit-text-fill-color:#ffffff!important;
-  color:#ffffff!important;
-  filter:none!important;
-  text-shadow:
-    0 2px 4px rgba(0,0,0,.98),
-    0 0 5px rgba(255,255,255,.95),
-    0 0 12px rgba(210,255,222,.72),
-    0 0 24px rgba(75,255,120,.32)!important;
-  animation:none!important;
-}
-.home-title h1::after{content:none!important;display:none!important;}
-.home-title p{
-  text-shadow:0 0 9px rgba(68,255,119,.75)!important;
-}
-.portal-panel{
-  background:transparent!important;
-  border:0!important;
-  box-shadow:none!important;
-  backdrop-filter:none!important;
-  width:min(96vw,900px)!important;
-  top:29%!important;
-}
-.portal-command{
-  position:relative!important;
-  width:100%!important;
-  max-width:none!important;
-  padding:28px 18px 24px!important;
-  background:transparent!important;
-  border:0!important;
-  box-shadow:none!important;
-  overflow:visible!important;
-}
-.portal-atmosphere,.portal-topline,.command-tech-field,.portal-command-status{display:none!important}
+:root{--milk:#f7f6ee;--paper:#fffef9;--gold:#b99a55;--gold-soft:#e8ddbd;--green:#315b43;--green-deep:#173b2a;--ink:#20372a}
+html,body{min-height:100%;margin:0;background:var(--milk)!important;color:var(--ink)}
+body{overflow-x:hidden}
+.site-bg{position:fixed!important;inset:0!important;z-index:0!important;display:block!important;visibility:visible!important;opacity:1!important;background:radial-gradient(ellipse at 50% 18%,rgba(255,255,255,.98),rgba(247,246,238,.96) 48%,#e9eddf 100%)!important;filter:none!important;animation:none!important}
+.site-bg::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 72%,rgba(185,154,85,.09),transparent 28%),radial-gradient(circle at 86% 64%,rgba(49,91,67,.08),transparent 30%);pointer-events:none}
+#lightningCanvas,#energyCanvas,.vignette{display:none!important}
+.topbar{position:relative!important;z-index:30!important;background:rgba(255,254,249,.82)!important;border-bottom:1px solid rgba(185,154,85,.35)!important;box-shadow:0 5px 22px rgba(40,55,38,.06)!important;backdrop-filter:blur(14px)!important}
+.brand-lockup{display:flex!important;align-items:center!important;gap:10px!important}
+.brand-logo{width:48px!important;height:48px!important;border-radius:50%!important;overflow:hidden!important;background:#fff!important;border:1px solid var(--gold-soft)!important;box-shadow:0 3px 14px rgba(49,91,67,.12)!important}
+.brand-logo img{width:100%!important;height:100%!important;object-fit:contain!important}
+.brand-copy strong{font-family:Cinzel,Georgia,serif!important;color:var(--green-deep)!important;letter-spacing:.16em!important;text-shadow:none!important}
+.jarvis-orb{filter:drop-shadow(0 3px 10px rgba(49,91,67,.16))}
+.excelsior-home{position:relative!important;z-index:5!important;min-height:calc(100svh - 82px)!important;overflow:visible!important;background:transparent!important}
+.home-title{position:absolute!important;z-index:12!important;top:3.5%!important;left:50%!important;transform:translateX(-50%)!important;width:min(92vw,900px)!important;padding:clamp(12px,2vw,20px)!important;text-align:center!important;border:1px solid rgba(185,154,85,.55)!important;border-radius:18px!important;background:linear-gradient(145deg,rgba(255,255,252,.97),rgba(244,245,235,.94))!important;box-shadow:0 12px 36px rgba(40,55,38,.10),inset 0 1px #fff!important}
+.home-title h1{margin:0!important;font-family:Cinzel,Georgia,serif!important;font-size:clamp(2.2rem,6.8vw,5rem)!important;font-weight:900!important;letter-spacing:.1em!important;line-height:1.05!important;color:var(--green-deep)!important;-webkit-text-fill-color:var(--green-deep)!important;text-shadow:0 2px 0 rgba(185,154,85,.12)!important;animation:none!important}
+.home-title p{margin:.65rem 0 0!important;font-family:Orbitron,Montserrat,sans-serif!important;font-size:clamp(.52rem,1.25vw,.82rem)!important;font-weight:700!important;letter-spacing:.3em!important;color:#8b7139!important;text-shadow:none!important}
+.doom-hero-image{position:absolute!important;z-index:8!important;left:50%!important;top:21%!important;transform:translateX(-50%)!important;width:min(72vw,560px)!important;height:35%!important;object-fit:contain!important;filter:drop-shadow(0 16px 24px rgba(36,49,36,.20))!important;pointer-events:none!important}
+.portal-panel{position:fixed!important;z-index:20!important;left:50%!important;top:59%!important;transform:translateX(-50%)!important;width:min(92vw,760px)!important;height:auto!important;max-height:38svh!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+.portal-command{width:100%!important;max-width:none!important;padding:18px 20px!important;border:1px solid rgba(185,154,85,.48)!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(255,255,251,.97),rgba(241,244,235,.97))!important;box-shadow:0 14px 38px rgba(39,58,42,.13),inset 0 1px #fff!important;overflow:visible!important}
+.portal-atmosphere,.command-tech-field,.portal-command-status{display:none!important}
+.portal-topline{display:flex!important;justify-content:center!important;margin:0 0 12px!important;color:var(--green)!important;font-family:Orbitron,Montserrat,sans-serif!important;letter-spacing:.2em!important}
+.portal-topline small{display:none!important}
 .command-stage{position:relative!important}
-.command-nodes{
-  display:grid!important;
-  grid-template-columns:minmax(0,560px)!important;
-  grid-auto-rows:78px!important;
-  gap:14px!important;
-  max-width:560px!important;
-  width:100%!important;
-  margin:0 auto!important;
-}
-.command-node{
-  position:relative!important;
-  height:78px!important;
-  min-height:78px!important;
-  padding:0 22px 0 78px!important;
-  overflow:hidden!important;
-  background:linear-gradient(100deg,rgba(4,22,13,.72),rgba(2,10,7,.42))!important;
-  border:1px solid rgba(102,255,143,.28)!important;
-  border-radius:12px!important;
-  box-shadow:inset 0 0 22px rgba(49,255,105,.055),0 0 0 rgba(49,255,105,0)!important;
-  transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease,background .28s ease!important;
-}
-.command-node::before{
-  content:"";
-  position:absolute;left:-45%;top:0;width:35%;height:100%;
-  background:linear-gradient(90deg,transparent,rgba(96,255,139,.20),transparent);
-  transform:skewX(-20deg);
-  animation:buttonSweep 4s linear infinite;
-}
-.command-node::after{
-  content:"";
-  position:absolute;left:0;top:0;width:3px;height:100%;
-  background:#55ff83;
-  box-shadow:0 0 12px #35ff70,0 0 28px rgba(53,255,112,.7);
-}
-.command-node:hover,.command-node:focus-visible{
-  transform:translateY(-3px) scale(1.015)!important;
-  border-color:rgba(116,255,154,.75)!important;
-  box-shadow:inset 0 0 28px rgba(49,255,105,.10),0 0 22px rgba(49,255,105,.20)!important;
-}
-.command-node .node-icon{
-  left:22px!important;
-  width:38px!important;height:38px!important;
-  border:1px solid rgba(93,255,133,.55)!important;
-  border-radius:50%!important;
-  color:#8dffa8!important;
-  text-shadow:0 0 10px #4cff78!important;
-  box-shadow:0 0 13px rgba(62,255,112,.18),inset 0 0 12px rgba(62,255,112,.10)!important;
-}
-.command-node b{
-  color:#e9fff0!important;
-  letter-spacing:.12em!important;
-  text-shadow:0 0 9px rgba(80,255,124,.28)!important;
-}
-.command-node small{
-  color:#86c99a!important;
-  letter-spacing:.16em!important;
-}
-.command-node i{
-  background:#5dff87!important;
-  box-shadow:0 0 10px #4cff78!important;
-}
-.command-node:nth-child(3){grid-column:auto;max-width:none;width:100%;justify-self:stretch}
-
-/* cinematic generic weapon/tech silhouettes — decorative, not UI */
-.command-stage::before{
-  content:"⚔     ◈     ⊕";
-  position:absolute;
-  left:50%;top:-55px;
-  transform:translateX(-50%);
-  color:rgba(104,255,145,.14);
-  font-size:26px;
-  letter-spacing:20px;
-  text-shadow:0 0 18px rgba(72,255,120,.35);
-  pointer-events:none;
-}
-.command-stage::after{
-  content:"";
-  position:absolute;left:50%;bottom:-34px;
-  width:70%;height:1px;transform:translateX(-50%);
-  background:linear-gradient(90deg,transparent,#48ff78,transparent);
-  box-shadow:0 0 16px rgba(55,255,105,.6);
-}
-}
-@keyframes buttonSweep{
-  0%{left:-45%}
-  55%,100%{left:125%}
-}
+.command-nodes{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important;max-width:none!important;margin:0!important}
+.command-node{position:relative!important;display:flex!important;align-items:center!important;min-height:58px!important;height:58px!important;padding:0 16px 0 64px!important;border:1px solid rgba(185,154,85,.48)!important;border-radius:12px!important;background:linear-gradient(115deg,#fffefb,#edf2e9)!important;box-shadow:0 4px 12px rgba(43,65,46,.07),inset 0 1px #fff!important;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease!important}
+.command-node::before{display:none!important}
+.command-node::after{content:""!important;position:absolute!important;left:0!important;top:9px!important;bottom:9px!important;width:3px!important;height:auto!important;background:var(--gold)!important;box-shadow:none!important}
+.command-node:hover,.command-node:focus-visible{transform:translateY(-2px)!important;border-color:var(--green)!important;box-shadow:0 7px 18px rgba(49,91,67,.13)!important}
+.command-node .node-icon{position:absolute!important;left:16px!important;width:34px!important;height:34px!important;display:grid!important;place-items:center!important;border:1px solid rgba(49,91,67,.35)!important;border-radius:50%!important;color:var(--green)!important;background:#f7f8f0!important;box-shadow:none!important;text-shadow:none!important}
+.command-node b{color:var(--green-deep)!important;font-family:Orbitron,Montserrat,sans-serif!important;font-size:clamp(9px,1.2vw,12px)!important;letter-spacing:.1em!important;text-shadow:none!important}
+.command-node small{display:block!important;margin-top:4px!important;color:#927b4a!important;font-size:8px!important;letter-spacing:.13em!important}
+.command-node i{background:var(--gold)!important;box-shadow:none!important}
+.command-node:nth-child(5){grid-column:1/-1!important;max-width:calc(50% - 5px)!important;width:100%!important;justify-self:center!important}
+.jarvis-panel{z-index:50!important}
 @media(max-width:680px){
-  .portal-panel{top:27%!important;width:96vw!important}
-  .portal-command{padding:22px 8px 18px!important}
-  .command-nodes{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:68px!important;max-width:94vw!important;gap:10px!important}
-  .command-node{height:68px!important;min-height:68px!important;padding-left:62px!important;border-radius:10px!important}
-  .command-node .node-icon{left:16px!important;width:32px!important;height:32px!important}
-  .command-node b{font-size:8px!important}
-  .command-node small{font-size:4.5px!important}
-  .command-node:nth-child(3){grid-column:auto!important;max-width:none!important;width:100%!important;justify-self:stretch!important}
-  .command-stage::before{top:-34px;font-size:17px;letter-spacing:10px}
+ .topbar{min-height:66px!important}.brand-logo{width:40px!important;height:40px!important}
+ .excelsior-home{min-height:calc(100svh - 66px)!important}
+ .home-title{top:3%!important;width:94vw!important;padding:11px 7px 12px!important;border-radius:13px!important}
+ .home-title h1{font-size:clamp(1.8rem,9.5vw,3rem)!important;letter-spacing:.07em!important}
+ .home-title p{font-size:clamp(.42rem,1.8vw,.6rem)!important;letter-spacing:.16em!important}
+ .doom-hero-image{top:20%!important;width:90vw!important;height:30%!important}
+ .portal-panel{top:54%!important;width:96vw!important;max-height:43svh!important}
+ .portal-command{padding:12px 10px!important;border-radius:15px!important}
+ .portal-topline{margin-bottom:8px!important}
+ .command-nodes{grid-template-columns:minmax(0,1fr)!important;gap:7px!important}
+ .command-node{height:48px!important;min-height:48px!important;padding-left:58px!important}
+ .command-node .node-icon{left:13px!important;width:29px!important;height:29px!important}
+ .command-node b{font-size:9px!important}.command-node small{font-size:7px!important}
+ .command-node:nth-child(5){grid-column:auto!important;max-width:none!important;width:100%!important}
 }
-
-/* Consolidated original style section */
-
-.site-bg{background:#000!important;filter:none!important;animation:none!important}
-.excelsior-home{background:#000!important;min-height:calc(100svh - 82px)!important}
-.home-title{top:3.5%!important;width:min(94vw,900px)!important;padding:13px 16px 15px!important;border:1px solid rgba(20,45,25,.2)!important;border-radius:12px!important;background:linear-gradient(180deg,#fff 0%,#f2f5f1 100%)!important;box-shadow:0 8px 35px rgba(0,0,0,.42)!important}
-.home-title h1{color:#102016!important;text-shadow:none!important;letter-spacing:.1em!important}
-.home-title p{color:#31543a!important;text-shadow:none!important}
-.portal-panel{top:58%!important;width:min(94vw,760px)!important;max-height:39svh!important;overflow-y:auto!important;overscroll-behavior:contain!important}
-.portal-command{background:linear-gradient(145deg,rgba(7,14,9,.97),rgba(0,0,0,.99))!important;border-color:rgba(135,255,155,.42)!important}
-.command-nodes{gap:9px!important}
-@media(max-width:680px){
- .excelsior-home{min-height:calc(100svh - 74px)!important}
- .home-title{top:2.5%!important;padding:10px 8px 12px!important}
- .home-title h1{font-size:clamp(1.8rem,9.5vw,3rem)!important}
- .home-title p{font-size:clamp(.4rem,1.9vw,.6rem)!important;letter-spacing:.18em!important}
- .portal-panel{top:51%!important;max-height:46svh!important;width:96vw!important}
- .portal-command{padding:12px 12px 10px!important}
- .command-node{height:47px!important;min-height:47px!important}
-}
-
-/* Consolidated original style section */
-
-.doom-hero-image{position:absolute;z-index:8;left:50%;top:19%;transform:translateX(-50%);width:min(72vw,560px);height:38%;object-fit:contain;filter:drop-shadow(0 15px 35px rgba(0,0,0,.85));pointer-events:none}
-@media(max-width:680px){.doom-hero-image{top:18%;width:88vw;height:31%}.portal-panel{top:53%!important}}
 </style></head>
 <body>
 <div class="jarvis-loader" id="jarvisLoader" aria-hidden="true">
