@@ -9,7 +9,7 @@ const api=async(path,body={})=>{
 const ORDER=[
  ['symposium-1','01','THE CELESTIAL COUNCIL'],['symposium-2','02','THE INCURSION CONCLAVE'],
  ['junior-quiz','03','DR. STRANGE’S MINDSCAPE'],['senior-quiz','04','THE MYSTERIO EFFECT'],
- ['meme','05','THE QUIP WARS'],['poster-slogan','06','LOKI’D & LOADED'],['surprise-games','09','SURPRISE GAMES']
+ ['meme','05','THE QUIP WARS'],['poster-slogan','06','LOKI’D & LOADED'],['surprise-games','07','SURPRISE GAMES']
 ];
 const FALLBACK=[
  {key:'symposium-1',serial:'01',title:'THE CELESTIAL COUNCIL',description:'The Ripple Effect — General Medicine, Paediatrics and Pathology. Teams of 3–5.',fee:100,team:true,teamMin:3,teamMax:5,requires_abstract:true,enabled:true},
@@ -90,11 +90,11 @@ async function boot(){
   const map=new Map((state.events||[]).map(x=>[x.key,x]));
   const live=ORDER.map(([key,serial,title])=>{
    const p=map.get(key);
-   return p?{...p,serial:String(p.serial||serial).padStart(2,'0'),displayTitle:p.title||title,...(key==='symposium-1'||key==='symposium-2'?{teamMin:3,teamMax:5}:key==='junior-quiz'?{teamMin:3,teamMax:3}:{teamMin:1,teamMax:1})}:null;
+   return p?{...p,serial:String(serial).padStart(2,'0'),displayTitle:p.title||title,...(key==='symposium-1'||key==='symposium-2'?{teamMin:3,teamMax:5}:key==='junior-quiz'?{teamMin:3,teamMax:3}:{teamMin:1,teamMax:1})}:null;
   }).filter(Boolean).filter(x=>x.enabled!==false).filter(x=>auth.master.year==='1st Year'?x.key==='surprise-games':x.key!=='surprise-games');
   if(state.ok===true) events=live;
   renderEventChoices();
-  $('loaderStatus').textContent='Your details are verified. Please select an event to continue.';
+  $('loaderStatus').textContent=state.maintenance?'Registration is temporarily unavailable. Please check back soon.':events.length?'Your details are verified. Please select an event to continue.':'No events are currently available for your year.';
  }catch(e){
   // Keep the known portals usable if the public-state endpoint is temporarily unavailable.
   renderEventChoices();
@@ -103,6 +103,7 @@ async function boot(){
 }
 
 function renderEventChoices(){
+ if(!events.length){$('identityGrid').innerHTML='<p class="event-empty-state">No events are currently available for your year. Please check again later.</p>';return;}
  $('identityGrid').innerHTML=events.map(e=>{
   const fee=Number(e.fee||0);
   const size=e.team?(e.teamMin===e.teamMax?String(e.teamMin)+' MEMBERS':String(e.teamMin||2)+'–'+String(e.teamMax||6)+' MEMBERS'):'INDIVIDUAL';
