@@ -1,4 +1,4 @@
-const {supabase,ok,fail,verifyProof}=require('../lib/server');
+const {supabase,ok,fail,verifyProof,getMailer,getRuntimeSecret}=require('../lib/server');
 
 module.exports=async(req,res)=>{
   try{
@@ -29,6 +29,36 @@ module.exports=async(req,res)=>{
     const proofPhone=String(access.phone||'').replace(/\D/g,'').slice(-10);
     if(master.data.full_name!==access.name||dbPhone!==proofPhone)
       return fail(res,401,'Registration access session is no longer valid.');
+
+    // Notify the registered Gmail once per signed participant session.
+    // Notification failure must not block a legitimate participant from viewing their profile.
+    try{
+      const sessionKey=String(access.nonce||access.exp||'session');
+      const destination=String(id)+':'+sessionKey;
+      const prior=await supabase.from('user_auth_events').select('id',{count:'exact',head:true})
+        .eq('destination',destination).eq('kind','profile_access_notification');
+      if(prior.error)throw prior.error;
+      if(!(prior.count||0)){
+        let sent=false;
+        try{
+          const mailer=await getMailer();
+          const sender=String(await getRuntimeSecret('gmail_sender',process.env.GMAIL_SENDER||'')).trim();
+          if(mailer&&sender&&master.data.email){
+            const when=new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
+            await mailer.sendMail({
+              from:"EXCELSIOR'27 Security <"+sender+">",
+              to:master.data.email,
+              subject:"EXCELSIOR'27 — Participant profile accessed",
+              text:"Hello "+master.data.full_name+",\\n\\nYour EXCELSIOR'27 participant profile was accessed at "+when+" (IST). If this was not you, please contact the event organisers.\\n\\nThis is an automatic security notification.",
+              html:'<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#172b61"><h2>EXCELSIOR’27 PROFILE ACCESS</h2><p>Hello, '+String(master.data.full_name||'Participant').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'.</p><p>Your participant profile was accessed at <strong>'+when+' IST</strong>.</p><p>If this was not you, contact the EXCELSIOR’27 organisers.</p><small>Automatic security notification. Do not reply.</small></div>'
+            });
+            sent=true;
+          }
+        }catch(mailError){console.error('Profile access notification failed:',mailError?.message||mailError);}
+        const logged=await supabase.from('user_auth_events').insert({destination,kind:'profile_access_notification',success:sent});
+        if(logged.error)console.error('Profile access notification audit failed:',logged.error.message);
+      }
+    }catch(notificationError){console.error('Profile access notification workflow failed:',notificationError?.message||notificationError);}
 
     // Fetch direct registrations and team-member registrations separately.
     // The previous JSONB .contains() query could fail with PostgreSQL JSON parsing
