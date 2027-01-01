@@ -43,13 +43,14 @@ async function inspectParticipants(people){
  return {results,newCount,total:newCount*FEE_PER_PERSON};
 }
 async function sendConfirmations(people,mailer){
- if(!mailer)return {sent:0,failed:people.length,reason:'Gmail sender or App Password is not configured.'};
+ const queuePending=async reason=>{for(const p of people){try{await queueEmail({to:p.email,subject:"EXCELSIOR'27 — Master Registration successful",text:"Hello "+p.name+",\n\nYour EXCELSIOR'27 Master Registration is complete. Your Master ID is "+p.masterId+". Use your registered Gmail and mobile number to access event registration and your profile.\n\nThank you.",html:'<p>Hello '+esc(p.name)+',</p><p>Your EXCELSIOR’27 Master Registration is complete.</p><p><strong>Master ID: '+esc(p.masterId)+'</strong></p><p>Use your registered Gmail and mobile number to access event registration and your profile.</p>',category:'master-registration',metadata:{masterId:p.masterId},lastError:reason});}catch(queueError){console.error('Unable to queue Master Registration email',queueError?.message||queueError)}}};
+ if(!mailer){const reason='Gmail sender or App Password is not configured.';await queuePending(reason);return {sent:0,failed:people.length,reason};}
  const sender=String(await getRuntimeSecret('gmail_sender',process.env.GMAIL_SENDER||'')).trim();
- if(!sender)return {sent:0,failed:people.length,reason:'Gmail sender address is missing.'};
+ if(!sender){const reason='Gmail sender address is missing.';await queuePending(reason);return {sent:0,failed:people.length,reason};}
  try{await mailer.verify();}catch(e){
   console.error('Gmail SMTP verification failed:',e?.code||'unknown',e?.message||'');
   const reason=e?.code==='EAUTH'?'Gmail rejected the sender credentials. Check the Gmail App Password.':'Gmail SMTP connection failed. Check the sender settings.';
-  return {sent:0,failed:people.length,reason};
+  await queuePending(reason);return {sent:0,failed:people.length,reason};
  }
  let sent=0,failed=0,reason='';
  for(const p of people){
