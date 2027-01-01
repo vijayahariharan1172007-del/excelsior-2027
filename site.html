@@ -314,6 +314,43 @@ body{background:#fff!important}
 }
 @media(prefers-reduced-motion:reduce){.command-node{transition:none!important}}
 </style>
+<style id="excelsior-integrated-reactor">
+/* EXCELSIOR'27 integrated MK reactor + radial J.A.R.V.I.S. launch */
+.excelsior-reactor-wrap{position:relative;width:clamp(245px,42vw,390px);aspect-ratio:1;margin:clamp(18px,3vh,34px) auto 12px;display:grid;place-items:center;isolation:isolate;filter:drop-shadow(0 12px 28px rgba(0,130,255,.18))}
+.excelsior-reactor-wrap:before{content:"";position:absolute;inset:1%;border:1px solid rgba(111,220,255,.8);border-radius:50%;box-shadow:0 0 0 5px rgba(3,31,55,.08),0 0 0 7px rgba(73,188,237,.65),0 0 34px rgba(55,196,255,.34),inset 0 0 30px rgba(55,196,255,.18)}
+.excelsior-reactor-wrap:after{content:"";position:absolute;inset:5%;border-radius:50%;background:repeating-conic-gradient(from 0deg,transparent 0 7deg,rgba(105,224,255,.88) 7.3deg 7.8deg,transparent 8.2deg 15deg);mask:radial-gradient(circle,transparent 66%,#000 67% 70%,transparent 71%);animation:exReactorSpin 32s linear infinite}
+.ex-reactor-plate{position:absolute;inset:12%;border-radius:50%;border:2px solid rgba(131,224,255,.78);background:conic-gradient(from 0deg,rgba(5,37,65,.9),rgba(107,218,255,.9) 9deg,rgba(7,31,54,.95) 24deg,rgba(49,165,220,.85) 38deg,rgba(5,37,65,.9) 60deg);box-shadow:inset 0 0 0 7px rgba(2,18,34,.85),inset 0 0 0 10px rgba(124,224,255,.45),0 0 22px rgba(49,190,255,.22);animation:exReactorSpin 48s linear infinite}
+.ex-reactor-plate:before{content:"";position:absolute;inset:13%;border-radius:50%;border:1px dashed rgba(187,244,255,.9);box-shadow:0 0 14px rgba(76,204,255,.25);animation:exReactorSpin 18s linear infinite reverse}
+.ex-reactor-vane{position:absolute;inset:20%;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(175,238,255,.92) 0deg 2deg,transparent 2deg 60deg);mask:radial-gradient(circle,transparent 0 52%,#000 53% 69%,transparent 70%);filter:drop-shadow(0 0 5px rgba(69,207,255,.8))}
+.ex-reactor-inner{position:relative;width:42%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#f5ffff 0 7%,#9cecff 10% 17%,#12527a 23% 31%,#071b31 33% 52%,#2b9ed0 54% 58%,#071c32 62% 100%);border:3px solid #a8edff;box-shadow:0 0 0 5px rgba(7,40,65,.95),0 0 0 8px rgba(99,216,255,.82),0 0 34px rgba(46,192,255,.52),inset 0 0 22px #000}
+.ex-reactor-inner:before,.ex-reactor-inner:after{content:"";position:absolute;inset:14%;border-radius:50%;border:2px solid rgba(175,244,255,.9);border-left-color:transparent;border-right-color:transparent;animation:exReactorSpin 7s linear infinite}
+.ex-reactor-inner:after{inset:27%;border-style:dashed;animation-duration:11s;animation-direction:reverse}
+.ex-reactor-core{width:24%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 15%,#e4fcff 28%,#8ceaff 54%,#159bd9 78%,#06436e 100%);box-shadow:0 0 12px 5px #d6faff,0 0 34px 13px rgba(51,199,255,.68);animation:exCorePulse 2.8s ease-in-out infinite}
+.ex-reactor-mark{position:absolute;color:#9deaff;font:700 8px/1.4 Orbitron,Arial,sans-serif;letter-spacing:.16em;text-shadow:0 0 9px #36caff}
+.ex-reactor-mark.left{left:0;top:48%;transform:translate(-5%,-50%)}
+.ex-reactor-mark.right{right:0;top:48%;transform:translate(5%,-50%);text-align:right}
+.ex-reactor-caption{margin:18px 0 0;color:#78bad9;font:700 8px Orbitron,Arial,sans-serif;letter-spacing:.2em;text-align:center}
+.explore-launch{display:flex;justify-content:center;margin:22px auto 28px;position:relative;z-index:8}
+.explore-launch button{display:flex;align-items:center;gap:13px;padding:14px 30px;border:1px solid #6edbff;border-radius:40px;background:linear-gradient(120deg,#123f61,#06182b);color:#e5faff;font:800 10px Orbitron,Arial,sans-serif;letter-spacing:.24em;box-shadow:0 0 0 5px rgba(31,164,218,.1),0 10px 30px rgba(0,0,0,.35),0 0 24px rgba(48,195,255,.22);transition:transform .25s,box-shadow .25s,background .25s}
+.explore-launch button:hover{transform:translateY(-3px);background:linear-gradient(120deg,#1a5b80,#092943);box-shadow:0 0 0 7px rgba(31,164,218,.15),0 14px 34px rgba(0,0,0,.4),0 0 30px rgba(48,195,255,.35)}
+.explore-launch button span:last-child{font-size:16px;color:#78e8ff}
+#portalPanel{display:none!important}
+.jarvis-links{position:relative!important;display:block!important;height:310px!important;max-width:660px!important;margin:12px auto 8px!important}
+.jarvis-links button{position:absolute!important;left:50%!important;top:50%!important;width:34%!important;min-height:72px!important;display:flex!important;opacity:0;transform:translate(-50%,-50%) scale(.12);background:linear-gradient(110deg,rgba(5,27,49,.94),rgba(8,57,83,.82))!important;border:1px solid rgba(91,210,255,.45)!important;border-radius:12px!important;box-shadow:inset 0 0 22px rgba(44,187,255,.08),0 0 18px rgba(36,167,224,.08)!important;transition:border-color .2s,box-shadow .2s!important}
+.jarvis-panel.open .jarvis-links button{animation:exModuleLaunch .62s cubic-bezier(.18,.86,.25,1) forwards;animation-delay:calc(var(--orbit-i,0)*100ms + 120ms)}
+.jarvis-links button:nth-child(1){--orbit-i:0;top:15%!important;left:50%!important}
+.jarvis-links button:nth-child(2){--orbit-i:1;top:39%!important;left:83%!important}
+.jarvis-links button:nth-child(3){--orbit-i:2;top:84%!important;left:70%!important}
+.jarvis-links button:nth-child(4){--orbit-i:3;top:84%!important;left:30%!important}
+.jarvis-links button:nth-child(5){--orbit-i:4;top:39%!important;left:17%!important}
+.jarvis-links button:hover,.jarvis-links button:focus-visible{border-color:#9aeaff!important;box-shadow:inset 0 0 28px rgba(44,187,255,.16),0 0 25px rgba(36,187,255,.24)!important;outline:none}
+@keyframes exReactorSpin{to{transform:rotate(360deg)}}
+@keyframes exCorePulse{0%,100%{transform:scale(.94);filter:brightness(.95)}50%{transform:scale(1.06);filter:brightness(1.2)}}
+@keyframes exModuleLaunch{0%{opacity:0;transform:translate(-50%,-50%) scale(.12);filter:blur(5px)}65%{opacity:1;transform:translate(-50%,-50%) scale(1.07);filter:blur(0)}100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)}}
+@media(max-width:700px){.excelsior-reactor-wrap{width:min(76vw,330px)}.ex-reactor-mark{font-size:6px}.jarvis-links{height:350px!important}.jarvis-links button{width:47%!important;min-height:64px!important}.jarvis-links button:nth-child(1){top:13%!important;left:50%!important}.jarvis-links button:nth-child(2){top:37%!important;left:76%!important}.jarvis-links button:nth-child(3){top:80%!important;left:66%!important}.jarvis-links button:nth-child(4){top:80%!important;left:34%!important}.jarvis-links button:nth-child(5){top:37%!important;left:24%!important}}
+@media(max-width:390px){.jarvis-links button{width:49%!important;padding:9px!important}.jarvis-link-copy{font-size:8px!important}.jarvis-link-copy small{font-size:6px!important}}
+@media(prefers-reduced-motion:reduce){.excelsior-reactor-wrap:after,.ex-reactor-plate,.ex-reactor-inner:before,.ex-reactor-inner:after,.ex-reactor-core{animation:none!important}.jarvis-panel.open .jarvis-links button{animation:none!important;opacity:1!important;transform:translate(-50%,-50%)!important}}
+</style>
 </head>
 <body>
 <div class="jarvis-loader" id="jarvisLoader" aria-hidden="true">
@@ -341,7 +378,12 @@ body{background:#fff!important}
     <h1>EXCELSIOR'27</h1>
     <p>AN INTRACOLLEGIATE EVENT</p>
   </div>
-  <img class="doom-hero-image" src="./assets/excelsior-home.webp" alt="EXCELSIOR green Doom-inspired mascot">
+  <div class="excelsior-reactor-wrap" role="img" aria-label="Detailed blue J.A.R.V.I.S. arc reactor">
+  <div class="ex-reactor-plate"></div><div class="ex-reactor-vane"></div>
+  <span class="ex-reactor-mark left">MK · XXVII</span><span class="ex-reactor-mark right">ARC CORE<br>100% OUTPUT</span>
+  <div class="ex-reactor-inner"><span class="ex-reactor-core"></span></div>
+</div><p class="ex-reactor-caption">J.A.R.V.I.S. ENERGY CORE // ONLINE</p>
+<div class="explore-launch"><button id="integratedExplore" type="button"><span>⌖</span><span>EXPLORE</span><span>↗</span></button></div>
 
  
 </main>
@@ -389,7 +431,7 @@ body{background:#fff!important}
       <div class="jarvis-core-label"><strong>J.A.R.V.I.S.</strong><span>COMMAND CORE // ONLINE</span></div>
     </section>
     <nav class="jarvis-links" aria-label="JARVIS navigation">
-      <button type="button" data-target="HOME"><span class="jarvis-link-icon">⌂</span><span class="jarvis-link-copy">HOME<small>RETURN TO COMMAND DECK</small></span><i class="jarvis-link-arrow"></i></button>
+      <button type="button" data-target="EVENTS"><span class="jarvis-link-icon">✦</span><span class="jarvis-link-copy">EVENTS<small>EXPLORE THE EVENT LINEUP</small></span><i class="jarvis-link-arrow"></i></button>
       <button type="button" data-target="REGISTRATIONS"><span class="jarvis-link-icon">▣</span><span class="jarvis-link-copy">REGISTRATION<small>ACCESS EVENT REGISTRATION</small></span><i class="jarvis-link-arrow"></i></button>
       <button type="button" data-target="PROFILE"><span class="jarvis-link-icon">●</span><span class="jarvis-link-copy">PROFILE<small>PARTICIPANT COMMAND PROFILE</small></span><i class="jarvis-link-arrow"></i></button>
       <button type="button" data-target="BROCHURE"><span class="jarvis-link-icon">≡</span><span class="jarvis-link-copy">BROCHURE<small>EVENT PROTOCOLS &amp; GUIDELINES</small></span><i class="jarvis-link-arrow"></i></button>
@@ -400,5 +442,8 @@ body{background:#fff!important}
 </div>
 <script src="script.js"></script><script src="home-assets.js?v=1"></script>
 <script src="navigation.js"></script><script src="page-loader.js"></script>
-<script src="action-loader.js?v=1"></script></body>
+<script src="action-loader.js?v=1"></script><script>
+(()=>{const explore=document.getElementById('integratedExplore');const orb=document.getElementById('jarvisButton');if(explore&&orb)explore.addEventListener('click',()=>orb.click());})();
+</script>
+</body>
 </html>
