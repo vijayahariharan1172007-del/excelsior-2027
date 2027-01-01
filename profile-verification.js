@@ -71,7 +71,7 @@
       HOME:'site.html',
       REGISTRATIONS:'registration-portals.html',
       PROFILE:'profile-verification.html',
-      BROCHURE:'general-rules.html',
+      BROCHURE:'brochure.html',
       CONTACTS:'contact.html'
     };
     panel.querySelectorAll('.jarvis-links button').forEach(link=>{
