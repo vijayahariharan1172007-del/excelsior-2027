@@ -57,7 +57,7 @@ function startSessionWatch(){
   if(!valid){
    clearInterval(sessionWatchTimer);
    sessionWatchTimer=null;
-   alert('Your participant verification session has expired. Please verify again to continue.');
+   alert('Your secure verification session has expired. Please verify your participant details again to continue.');
    window.location.replace('already-registered.html?return=registration-portals.html');
   }
  },60000);
@@ -65,19 +65,19 @@ function startSessionWatch(){
 
 async function boot(){
  showSection('identityGate');
- $('loaderStatus').textContent='VERIFYING PARTICIPANT ACCESS…';
+ $('loaderStatus').textContent='Securely verifying participant access…';
 
  // HARD GATE: this page must never expose the six event portals without
  // a currently valid server-issued Master ID access session.
  const sessionValid=await validateExistingSession();
  if(!sessionValid){
   localStorage.removeItem('exc_portal_access');
-  $('loaderStatus').textContent='VERIFICATION REQUIRED';
+  $('loaderStatus').textContent='Participant verification is required to continue.';
   window.location.replace('already-registered.html?return=registration-portals.html');
   return;
  }
 
- $('loaderStatus').textContent='LOADING EVENT FEES & PAYMENT SETTINGS…';
+ $('loaderStatus').textContent='Loading the latest event details, fees and payment settings…';
  startSessionWatch();
  try{
   const state=await api('public-registration-state');
@@ -89,11 +89,11 @@ async function boot(){
   }).filter(Boolean).filter(x=>x.enabled!==false).filter(x=>auth.master.year==='1st Year'?x.key==='surprise-games':x.key!=='surprise-games');
   if(live.length) events=live;
   renderEventChoices();
-  $('loaderStatus').textContent='SELECT EVENT TO CONTINUE';
+  $('loaderStatus').textContent='Your details are verified. Please select an event to continue.';
  }catch(e){
   // Keep the known portals usable if the public-state endpoint is temporarily unavailable.
   renderEventChoices();
-  $('loaderStatus').textContent='SELECT EVENT TO CONTINUE';
+  $('loaderStatus').textContent='Your details are verified. Please select an event to continue.';
  }
 }
 
@@ -181,7 +181,7 @@ function openEvent(key){
  $('portalSerial').textContent=current.serial||'01';
  $('portalTitle').textContent=current.displayTitle||current.title;
  $('portalSubtitle').textContent=current.team?'TEAM EVENT • PARTICIPANT VERIFICATION':'EVENT REGISTRATION • PARTICIPANT VERIFICATION';
- $('portalDescription').textContent='Confirm participant details and add the required team members to continue.';
+ $('portalDescription').textContent='Review your participant details and add the required team members before continuing.';
  $('submitBtn').querySelector('span').textContent=Number(current.fee||0)>0?'CONTINUE TO PAYMENT →':'COMPLETE EVENT REGISTRATION →';
  $('masterId').value=auth?.master?.masterId||'';$('registeredEmail').value=auth?.master?.email||'';$('mobile').value=auth?.master?.phone||'';
  const verified=!!auth?.accessToken&&!!auth?.master?.masterId;
@@ -224,19 +224,19 @@ $('registrationForm').addEventListener('submit',async e=>{
  e.preventDefault();
  setFormStatus('VERIFYING REGISTERED GMAIL AND MOBILE…');
  const email=String(auth?.master?.email||'').trim().toLowerCase(),ph=phone(auth?.master?.phone);
- if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)||!/^\d{10}$/.test(ph))return setFormStatus('Verify your registered Gmail and mobile number again.');
+ if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)||!/^\d{10}$/.test(ph))return setFormStatus('Please verify your registered Gmail address and mobile number again.');
  let team=[];
  try{
   let identity=null;
   if(auth?.accessToken){
    identity=await api('user-access',{action:'validate_session',accessToken:auth.accessToken});
-   if(!identity.sessionValid||!identity.master)throw Error('Your participant session has expired. Please verify your Gmail and mobile again.');
+   if(!identity.sessionValid||!identity.master)throw Error('Your secure participant session has expired. Please verify your registered Gmail address and mobile number again.');
    auth.master=identity.master;
    auth.sessionExpiresAt=Number(identity.sessionExpiresAt||auth.sessionExpiresAt);
    localStorage.setItem('exc_portal_access',JSON.stringify({accessToken:auth.accessToken,master:auth.master,expiresAt:auth.sessionExpiresAt}));
   }else{
    identity=await api('user-access',{email,phone:ph});
-   if(!identity.accessToken||!identity.master)throw Error('Unable to verify your registered Gmail and mobile.');
+   if(!identity.accessToken||!identity.master)throw Error('We couldn’t verify your registered Gmail address and mobile number. Please check the details and try again.');
    auth={accessToken:identity.accessToken,master:identity.master,sessionExpiresAt:Number(identity.sessionExpiresAt||Date.now()+1800000)};
    localStorage.setItem('exc_portal_access',JSON.stringify({accessToken:auth.accessToken,master:auth.master,expiresAt:auth.sessionExpiresAt}));
   }
@@ -247,7 +247,7 @@ $('registrationForm').addEventListener('submit',async e=>{
    const seen=new Set([email]);
    for(const row of rows){
     const em=String(row.querySelector('.member-email').value||'').trim().toLowerCase(),mp=phone(row.querySelector('.member-phone').value);
-    if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(em)||!/^\d{10}$/.test(mp))throw Error('Enter a valid registered Gmail and mobile for every team member.');
+    if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(em)||!/^\d{10}$/.test(mp))throw Error('Please enter a valid registered Gmail address and mobile number for each team member.');
     if(seen.has(em))throw Error('Duplicate team member Gmail: '+em);
     seen.add(em);
     const vr=await api('verify-team-member',{email:em,phone:mp});
@@ -267,7 +267,7 @@ $('registrationForm').addEventListener('submit',async e=>{
 async function openPayment(){
  const fee=Number(current.fee||0);
  if(fee<=0){try{await completeRegistration('');}catch(e){}return;}
- if(!paymentUpiId){setFormStatus('The event payment UPI ID is not configured. Please contact the registration team.');return;}
+ if(!paymentUpiId){setFormStatus('Online payment is temporarily unavailable because the event payment details have not been configured. Please contact the registration team.');return;}
  $('gateType').textContent=current.displayTitle||current.title;
  $('gateAmount').textContent='₹'+fee.toLocaleString('en-IN');
  $('gateNote').textContent=current.key==='symposium-1'||current.key==='symposium-2'?'₹100 per abstract submission. One abstract per team.':current.key==='junior-quiz'?'Prelims fee: ₹100 per team. The ₹300 finals fee applies only to the top 6 qualifying teams and is collected separately.':'Complete the UPI payment, then enter the transaction reference below.';
@@ -281,16 +281,16 @@ async function openPayment(){
  if(typeof QRCode==='function'){
   new QRCode(qr,{text:upiUrl,width:190,height:190,colorDark:'#10235c',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
  }else{
-  qr.textContent='QR CODE COULD NOT LOAD. USE PAY NOW.';
+  qr.textContent='We couldn’t display the payment QR code. Please use the “Pay Now” link instead.';
  }
  showSection('paymentGate');
 }
 async function completeRegistration(utr=''){
  const fee=Number(current?.fee||0),btn=$('continueToPortal');
- if(fee>0&&!/^[A-Za-z0-9\-/]{6,40}$/.test(String(utr||'').trim()))throw Error('Enter the 6–40 character UPI transaction reference / UTR.');
+ if(fee>0&&!/^[A-Za-z0-9\-/]{6,40}$/.test(String(utr||'').trim()))throw Error('Please enter the 6–40 character UPI transaction reference (UTR) for your payment.');
  if(btn)btn.disabled=true;
  setGateStatus('');
- $('creationStatus').textContent='VERIFYING EVENT REGISTRATION…';
+ $('creationStatus').textContent='Confirming your event registration…';
  $('creationOverlay').hidden=false;document.body.classList.add('creation-active');
  try{
   const created=await api('create-event-registration',{accessToken:auth.accessToken,masterId:auth.master.masterId,name:auth.master.name,phone:auth.master.phone,eventKey:current.key,utr:fee?String(utr).trim():'',customFields:{},teamMembers:current.team?current.verifiedTeam||[]:[]});
@@ -312,8 +312,8 @@ async function completeRegistration(utr=''){
   $('successOverlay').hidden=false;
   $('creationStatus').textContent=created.abstractEligible?'REGISTRATION RECEIVED · ABSTRACT PENDING':'REGISTRATION RECEIVED';
  }catch(err){
-  if(fee>0)setGateStatus(err.message||'Unable to complete event registration.');
-  else setFormStatus(err.message||'Unable to complete event registration.');
+  if(fee>0)setGateStatus(err.message||'We couldn’t complete your event registration. Please review the details and try again.');
+  else setFormStatus(err.message||'We couldn’t complete your event registration. Please review the details and try again.');
   throw err;
  }finally{
   $('creationOverlay').hidden=true;document.body.classList.remove('creation-active');
@@ -322,7 +322,7 @@ async function completeRegistration(utr=''){
 }
 $('continueToPortal').addEventListener('click',async()=>{
  const utr=$('gateUtr').value.trim();
- try{await completeRegistration(utr);}catch(e){if(Number(current?.fee||0)>0)setGateStatus(e.message||'Unable to complete registration.');else setFormStatus(e.message||'Unable to complete registration.');}
+ try{await completeRegistration(utr);}catch(e){if(Number(current?.fee||0)>0)setGateStatus(e.message||'We couldn’t complete your registration. Please review the details and try again.');else setFormStatus(e.message||'We couldn’t complete your registration. Please review the details and try again.');}
 });
 
 
