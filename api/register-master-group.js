@@ -1,5 +1,5 @@
 const crypto=require('crypto');
-const QRCode=require('qrcode');
+
 const {supabase,ok,fail,getMailer,getRuntimeSecret,verifyProof,queueEmail}=require('../lib/server');
 const FEE_PER_PERSON=50;
 async function getPaymentUpiId(){const r=await supabase.from('system_settings').select('value_json').eq('key','payment_upi_id').maybeSingle();if(r.error)throw r.error;const value=r.data?.value_json;return typeof value==='string'?value:String(value?.upi_id||'').trim();}
