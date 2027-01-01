@@ -16,11 +16,11 @@ const FALLBACK=[
  {key:'symposium-2',serial:'02',title:'THE INCURSION CONCLAVE',description:'From Anatomy to Intervention — General Surgery and Obstetrics & Gynaecology. Teams of 3–5.',fee:100,team:true,teamMin:3,teamMax:5,requires_abstract:true,enabled:true},
  {key:'junior-quiz',serial:'03',title:'DR. STRANGE’S MINDSCAPE',description:'The Domino Effect academic team challenge. Exactly 3 members; prelims ₹100/team.',fee:100,team:true,teamMin:3,teamMax:3,requires_abstract:false,enabled:true},
  {key:'senior-quiz',serial:'04',title:'THE MYSTERIO EFFECT',description:'Individual e-poster creation competition covering ENT and Ophthalmology.',fee:0,team:false,requires_abstract:true,enabled:true},
- {key:'meme',serial:'05',title:'THE QUIP WARS',description:'Individual slogan writing competition on Community Medicine.',fee:0,team:false,requires_abstract:true,enabled:true},
- {key:'poster-slogan',serial:'06',title:'LOKI’D & LOADED',description:'Individual meme creation competition on Community Medicine.',fee:0,team:false,requires_abstract:false,enabled:true},
- {key:'surprise-games',serial:'07',title:'SURPRISE GAMES',description:'Free academic games exclusively for First Year MBBS students.',fee:0,team:false,teamMin:1,teamMax:1,requires_abstract:false,enabled:true}
+ {key:'meme',serial:'05',title:'THE QUIP WARS',subtitle:'SLOGAN WRITING • INDIVIDUAL',description:'Individual slogan writing competition on Community Medicine.',note:'Free online event. Maximum 2 slogans per participant; 15–20 words each; English or Tamil.',fee:0,team:false,requires_abstract:false,enabled:true},
+ {key:'poster-slogan',serial:'06',title:'LOKI’D & LOADED',subtitle:'MEME CREATION • INDIVIDUAL',description:'Individual meme creation competition on Community Medicine.',note:'Free online event. Maximum 2 entries per participant. Original and medically responsible content only; credit copyrighted material.',fee:0,team:false,requires_abstract:true,enabled:true},
+ {key:'surprise-games',serial:'07',title:'SURPRISE GAMES',subtitle:'FIRST YEAR MBBS • FREE ENTRY',description:'A series of fun activities exclusively for First Year MBBS students at Velammal Medical College.',note:'Free entry. Only First Year MBBS participants are eligible.',fee:0,team:false,teamMin:1,teamMax:1,requires_abstract:false,enabled:true}
 ];
-let events=[...FALLBACK],current=null,auth=null,paymentUpiId='';
+let events=[...FALLBACK],current=null,auth=null,paymentUpiId='',siteMessages={};
 const phone=v=>String(v??'').replace(/\D/g,'').slice(-10);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function showSection(id){['identityGate','portalShell','paymentGate'].forEach(x=>$(x).hidden=x!==id)}
@@ -82,26 +82,34 @@ async function boot(){
  try{
   const state=await api('public-registration-state');
   paymentUpiId=String(state.paymentUpiId||'').trim();
+  try{
+   const content=await api('public-content');
+   for(const row of content.pages||[]){if(row.key==='event-registration-success'&&row.enabled!==false){try{siteMessages.event_registration_success=JSON.parse(row.content||'{}')}catch{siteMessages.event_registration_success={standard:String(row.content||'')}}}}
+  }catch{}
+
   const map=new Map((state.events||[]).map(x=>[x.key,x]));
   const live=ORDER.map(([key,serial,title])=>{
    const p=map.get(key);
-   return p?{...p,serial:String(p.serial||serial).padStart(2,'0'),displayTitle:title,...(key==='symposium-1'||key==='symposium-2'?{teamMin:3,teamMax:5}:key==='junior-quiz'?{teamMin:3,teamMax:3}:{teamMin:1,teamMax:1})}:null;
+   return p?{...p,serial:String(serial).padStart(2,'0'),displayTitle:p.title||title,...(key==='symposium-1'||key==='symposium-2'?{teamMin:3,teamMax:5}:key==='junior-quiz'?{teamMin:3,teamMax:3}:{teamMin:1,teamMax:1})}:null;
   }).filter(Boolean).filter(x=>x.enabled!==false).filter(x=>auth.master.year==='1st Year'?x.key==='surprise-games':x.key!=='surprise-games');
-  if(live.length) events=live;
+  if(state.ok===true) events=live;
   renderEventChoices();
-  $('loaderStatus').textContent='Your details are verified. Please select an event to continue.';
+  $('loaderStatus').textContent=state.maintenance?'Registration is temporarily unavailable. Please check back soon.':events.length?'Your details are verified. Please select an event to continue.':'No events are currently available for your year.';
  }catch(e){
-  // Keep the known portals usable if the public-state endpoint is temporarily unavailable.
+  // Keep the known portals usable if the public-state endpoint is temporarily unavailable,
+  // while preserving the First Year-only Surprise Games eligibility rule.
+  events=FALLBACK.filter(x=>auth.master.year==='1st Year'?x.key==='surprise-games':x.key!=='surprise-games');
   renderEventChoices();
   $('loaderStatus').textContent='Your details are verified. Please select an event to continue.';
  }
 }
 
 function renderEventChoices(){
+ if(!events.length){$('identityGrid').innerHTML='<p class="event-empty-state">No events are currently available for your year. Please check again later.</p>';return;}
  $('identityGrid').innerHTML=events.map(e=>{
   const fee=Number(e.fee||0);
   const size=e.team?(e.teamMin===e.teamMax?String(e.teamMin)+' MEMBERS':String(e.teamMin||2)+'–'+String(e.teamMax||6)+' MEMBERS'):'INDIVIDUAL';
-  const feeLabel=fee?'₹'+fee.toLocaleString('en-IN')+(e.key==='symposium-1'||e.key==='symposium-2'?' / ABSTRACT':e.key==='junior-quiz'?' / TEAM':''):'FREE';
+  const feeLabel=fee?'₹'+fee.toLocaleString('en-IN')+(e.team?' / TEAM':' / PERSON'):'FREE';
   return '<article class="identity-card event-choice-card"><div class="choice-index">EVENT '+esc(e.serial)+'</div><h3>'+esc(e.displayTitle||e.title)+'</h3><div class="event-choice-meta"><span>'+esc(size)+'</span><b>'+esc(feeLabel)+'</b></div><button class="portal-btn event-select" data-key="'+esc(e.key)+'" type="button">VIEW DETAILS <span>→</span></button></article>';
  }).join('');
  document.querySelectorAll('.event-select').forEach(b=>b.addEventListener('click',()=>showEventDetails(b.dataset.key)));
@@ -126,7 +134,7 @@ function presentationForEvent(e){
  if(key==='symposium-1'||key==='symposium-2'){
   return {
    summary:key==='symposium-1'?'The Ripple Effect — how one disease disrupts other systems.':'From Anatomy to Intervention.',
-   details:[['FORMAT','Academic symposium'],['TEAM SIZE','3–5 members'],['REGISTRATION FEE','₹'+fee+' per abstract'],['SUBJECTS',key==='symposium-1'?'General Medicine • Paediatrics • Pathology':'General Surgery • Obstetrics & Gynaecology']],
+   details:[['FORMAT','Academic symposium'],['TEAM SIZE','3–5 members'],['REGISTRATION FEE','₹'+fee+' per team'],['SUBJECTS',key==='symposium-1'?'General Medicine • Paediatrics • Pathology':'General Surgery • Obstetrics & Gynaecology']],
    eligibility:'II Year, III Year, Final Year Part 1 and Final Year Part 2 MBBS students. Inter-batch teams are permitted.',
    notes:['One PDF abstract per team • Maximum 500 words.','Times New Roman, 14 pt • 1.5 line spacing.','Do not include participant names or contact details in the abstract.']
   };
@@ -147,6 +155,14 @@ function presentationForEvent(e){
    notes:['Maximum 10 MB upload size in this portal.','Posters must be original and scientifically accurate.']
   };
  }
+ if(key==='surprise-games'){
+  return {
+   summary:'A series of fun activities exclusively for First Year MBBS students.',
+   details:[['FORMAT','Individual game registration'],['REGISTRATION FEE','FREE'],['ELIGIBILITY','First Year MBBS only'],['DATE','28 January 2027'],['VENUE','Velammal Medical College']],
+   eligibility:'Only participants recorded as First Year MBBS are eligible. Second Year, Third Year, Final Year and Intern registrations are not accepted.',
+   notes:['Register using your existing Master ID.','Follow the instructions announced by the game coordinators at the venue.']
+  };
+ }
  if(key==='meme'){
   return {
    summary:'Slogan writing competition on Community Medicine.',
@@ -164,7 +180,7 @@ function presentationForEvent(e){
 }
 function showEventDetails(key){
  const e=events.find(x=>x.key===key);if(!e)return;
- const o=ensureEventDetailOverlay(),view=presentationForEvent(e);
+ const o=ensureEventDetailOverlay(),view=presentationForEvent(e);if(e.description!=null)view.summary=String(e.description);if(e.note!=null)view.notes=String(e.note).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0,6);const feeLabel=key==='junior-quiz'?'PRELIMS FEE':'REGISTRATION FEE';view.details=view.details.map(([label,value])=>label===feeLabel?[label,Number(e.fee||0)>0?'₹'+Number(e.fee).toLocaleString('en-IN')+(e.team?' per team':' per participant'):'FREE']:[label,value]);if(key==='junior-quiz'){const finalFee=String(e.note||'').match(/Finals:\s*₹\s*([\d,]+)/i);if(finalFee)view.details=view.details.map(([label,value])=>label==='FINALS FEE'?[label,'₹'+finalFee[1]+' per qualified team']:[label,value]);}
  o.dataset.key=key;o.style.setProperty('--detail-accent',e.accent||'#2867df');
  o.querySelector('.event-detail-eyebrow').textContent='EVENT '+String(e.serial||'01').padStart(2,'0')+' // EXCELSIOR’27';
  o.querySelector('h2').textContent=e.displayTitle||e.title;
@@ -301,9 +317,12 @@ async function completeRegistration(utr=''){
    :'Your event registration has been received successfully. Keep your registered Gmail and mobile number for event updates.';
   const expectedEmails=current.team?(current.verifiedTeam||[]).length+1:1;
   const sentEmails=Number(created.emailSentCount||0);
+  const customMessages=siteMessages.event_registration_success||{};
+  const messageKey=current.key==='symposium-1'||current.key==='symposium-2'?'team':current.requires_abstract?'submission':'standard';
+  if(customMessages[messageKey])registrationMessage=String(customMessages[messageKey]);
   const emailMessage=sentEmails===expectedEmails
-   ?'Confirmation email sent to '+sentEmails+' participant(s).'
-   :'Confirmation email sent to '+sentEmails+' of '+expectedEmails+' participant(s). '+(created.emailFailureReason||'Please check Gmail settings or contact the organisers.');
+   ?String(customMessages.email_sent||('Confirmation email sent to '+sentEmails+' participant(s).'))
+   :String(customMessages.email_failed||('Confirmation email sent to '+sentEmails+' of '+expectedEmails+' participant(s). '+(created.emailFailureReason||'Please check Gmail settings or contact the organisers.')));
   $('successMessage').textContent=registrationMessage+' '+emailMessage;
   $('successTeamSummary').textContent=current.team?(String((current.verifiedTeam||[]).length+1)+' MEMBERS'):'INDIVIDUAL';
   $('successFeeSummary').textContent=fee?'₹'+fee.toLocaleString('en-IN')+' · UTR SUBMITTED':'FREE';

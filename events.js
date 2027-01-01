@@ -16,6 +16,81 @@ const EVENT_OVERLAYS = {
   'SURPRISE GAMES': {accent:'#8dff9a',eyebrow:'ACADEMIC GAMES // FREE ENTRY',title:'SURPRISE GAMES',subtitle:'A series of fun activities exclusively for First Year MBBS students.',description:'Enter the EXCELSIOR’27 games arena at Velammal Medical College. Registration is completely free and eligibility is checked against the year saved in your Master Registration.',details:[['FORMAT','Individual game registration'],['FEE','FREE'],['ELIGIBILITY','First Year MBBS only'],['DATE','28 January 2027'],['VENUE','Velammal Medical College']],points:['Register using your existing Master ID','Only participants recorded as First Year MBBS are eligible','Second Year, Third Year, Final Year and Intern registrations are not accepted','Follow the instructions announced by the game coordinators at the venue'],ctaText:'REGISTER FOR GAMES',ctaLink:'registration-portals.html'}
 };
 
+const LIVE_EVENT_KEYS = {
+  'SYMPOSIUM 1':'symposium-1',
+  'SYMPOSIUM 2':'symposium-2',
+  'JUNIOR QUIZ':'junior-quiz',
+  'SENIOR QUIZ':'senior-quiz',
+  'MEME & SLOGAN':'meme',
+  'POSTER':'poster-slogan',
+  'SURPRISE GAMES':'surprise-games'
+};
+const LIVE_EVENT_ASSETS = {
+  'SYMPOSIUM 1':'symposium_1',
+  'SYMPOSIUM 2':'symposium_2',
+  'JUNIOR QUIZ':'junior_quiz',
+  'SENIOR QUIZ':'senior_quiz',
+  'MEME & SLOGAN':'quip_wars',
+  'POSTER':'lokid_loaded',
+  'SURPRISE GAMES':'surprise_games'
+};
+async function loadLiveEventContent() {
+  try {
+    const [registrationResponse, contentResponse] = await Promise.all([
+      fetch('/api/public-registration-state', {method:'POST', headers:{'Content-Type':'application/json'}, cache:'no-store'}),
+      fetch('/api/public-content', {method:'POST', headers:{'Content-Type':'application/json'}, cache:'no-store'})
+    ]);
+    const registrationState = registrationResponse.ok ? await registrationResponse.json() : {};
+    const contentState = contentResponse.ok ? await contentResponse.json() : {};
+    const portals = new Map((registrationState.events || []).map(item => [item.key, item]));
+    let assets = {};
+    const assetRow = (contentState.pages || []).find(item => item.key === 'visual-assets' && item.enabled !== false);
+    try { assets = JSON.parse(assetRow?.content || '{}'); } catch {}
+    document.querySelectorAll('.event-section[data-event]').forEach(section => {
+      const cardKey = section.dataset.event;
+      const portal = portals.get(LIVE_EVENT_KEYS[cardKey]);
+      if (registrationState.ok === true) section.hidden = !portal;
+      if (portal) {
+        section.hidden = portal.enabled === false;
+        const data = EVENT_OVERLAYS[cardKey];
+        if (data) {
+          if (portal.title != null && portal.title !== '') data.title = String(portal.title);
+          if (portal.subtitle != null) data.subtitle = String(portal.subtitle);
+          if (portal.description != null) data.description = String(portal.description);
+          const fee = Number(portal.fee || 0);
+          const feeText = fee > 0 ? '₹' + fee.toLocaleString('en-IN') + (portal.team ? ' per team' : ' per participant') : 'FREE';
+          data.details = (data.details || []).map(([label, value]) =>
+            ['FEE', 'REGISTRATION FEE', 'PRELIMS FEE'].includes(String(label).toUpperCase())
+              ? [label, feeText]
+              : [label, value]
+          );
+          if (cardKey === 'JUNIOR QUIZ') {
+            const finalFee = String(portal.note || '').match(/Finals:\s*₹\s*([\d,]+)/i);
+            if (finalFee) data.details = data.details.map(([label, value]) =>
+              label === 'FINALS FEE' ? [label, '₹' + finalFee[1] + ' per qualified team'] : [label, value]
+            );
+          }
+          if (portal.note != null) data.points = String(portal.note).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 5);
+        }
+        const title = section.querySelector('h2');
+        const stoneName = section.querySelector('.stone-name');
+        const description = section.querySelector('.event-description');
+        if (portal.title) {
+          if (title) title.textContent = portal.title;
+          if (stoneName) stoneName.textContent = portal.title;
+        }
+        if (portal.description != null && description) description.textContent = String(portal.description);
+      }
+      const assetKey = LIVE_EVENT_ASSETS[cardKey];
+      const image = section.querySelector('.stone-visual img');
+      if (assetKey && assets[assetKey] && image) image.src = assets[assetKey];
+    });
+  } catch (error) {
+    // Keep the built-in event content available if the live content endpoint is unavailable.
+  }
+}
+loadLiveEventContent();
+
 const sections = [...document.querySelectorAll('.event-section')];
 const observer = new IntersectionObserver(entries => entries.forEach(entry => {
   if (entry.isIntersecting) {
