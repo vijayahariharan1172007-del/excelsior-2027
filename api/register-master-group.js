@@ -1,6 +1,6 @@
 const crypto=require('crypto');
 const QRCode=require('qrcode');
-const {supabase,ok,fail,getMailer,getRuntimeSecret,verifyProof}=require('../lib/server');
+const {supabase,ok,fail,getMailer,getRuntimeSecret,verifyProof,queueEmail}=require('../lib/server');
 const FEE_PER_PERSON=50;
 async function getPaymentUpiId(){const r=await supabase.from('system_settings').select('value_json').eq('key','payment_upi_id').maybeSingle();if(r.error)throw r.error;const value=r.data?.value_json;return typeof value==='string'?value:String(value?.upi_id||'').trim();}
 const normalizePhone=v=>String(v??'').replace(/\D/g,'').slice(-10);
@@ -69,7 +69,7 @@ async function sendConfirmations(people,mailer){
     html:'<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:26px;background:#0b1010;color:#f5fff7"><h1 style="color:#8cff9e">EXCELSIOR\'27</h1><h2>Master Registration successful</h2><p>Hello '+esc(p.name)+',</p><p>Your EXCELSIOR\'27 Master Registration has been successfully completed.</p><p><strong>Master ID: '+esc(p.masterId)+'</strong></p><p>Your attached QR contains a private random key linked to this Master ID. Keep this QR private and show it only to an authorised EXCELSIOR\'27 admin when requested.</p><img src="cid:excelsior-master-qr" alt="EXCELSIOR QR" width="220" height="220" style="display:block;background:#fff;padding:12px;border-radius:12px;margin:20px auto"><p style="text-align:center"><a href="'+qrLink+'" style="display:inline-block;padding:12px 18px;background:#8cff9e;color:#07110b;text-decoration:none;font-weight:700;border-radius:8px">OPEN YOUR QR ONLINE</a></p><p>Use this registered Gmail address and mobile number to access event registration and your participant profile.</p><p style="color:#9eaaa0">Thank you for registering.</p></div>',
     attachments:[{filename:'excelsior-master-qr.png',content:qrBuffer,cid:'excelsior-master-qr',contentDisposition:'inline'}]
    });sent++;
-  }catch(e){failed++;reason=e?.code==='EAUTH'?'Gmail rejected the sender credentials. Check the Gmail App Password.':'Gmail could not deliver one or more confirmation emails.';console.error('group pre-registration email failed',p.email,e?.code||'unknown',e?.message||'')}
+  }catch(e){failed++;reason=e?.code==='EAUTH'?'Gmail rejected the sender credentials. Check the Gmail App Password.':'Gmail could not deliver one or more confirmation emails.';try{await queueEmail({to:p.email,subject:"EXCELSIOR'27 — Master Registration successful",text:"Hello "+p.name+",\n\nYour EXCELSIOR'27 Master Registration is complete. Your Master ID is "+p.masterId+". Use your registered Gmail and mobile number to access your profile and event registration.\n\nThank you.",html:'<p>Hello '+esc(p.name)+',</p><p>Your EXCELSIOR’27 Master Registration is complete.</p><p><strong>Master ID: '+esc(p.masterId)+'</strong></p><p>Use your registered Gmail and mobile number to access your profile and event registration.</p>',category:'master-registration',metadata:{masterId:p.masterId},lastError:e?.message||reason});}catch(queueError){console.error('Unable to queue failed Master Registration email',queueError?.message||queueError)}console.error('group pre-registration email failed',p.email,e?.code||'unknown',e?.message||'')}
  }
  return {sent,failed,reason};
 }
