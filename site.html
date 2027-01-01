@@ -181,6 +181,18 @@ html,body{background:#eaf5ed!important}
  .command-node:before{display:none!important}
 }
 
+
+/* EXCELSIOR'27 event countdown */
+.countdown-wrap{width:min(660px,calc(100% - 36px));margin:20px auto 8px;position:relative;z-index:5;text-align:center;padding:18px 20px 20px;border:1px solid rgba(157,125,49,.22);border-radius:18px;background:rgba(255,252,238,.58);box-shadow:0 8px 24px rgba(70,91,63,.07);backdrop-filter:blur(10px)}
+.countdown-kicker{margin:0 0 6px;color:#806629;font:700 .65rem/1.3 Orbitron,Montserrat,sans-serif;letter-spacing:.2em}
+.countdown-date{margin:0 0 14px;color:#294a35;font:700 clamp(.78rem,2vw,.95rem)/1.4 Montserrat,sans-serif;letter-spacing:.06em}
+.countdown-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.countdown-unit{padding:12px 5px 10px;border:1px solid rgba(128,102,41,.18);border-radius:12px;background:rgba(255,255,255,.62)}
+.countdown-value{display:block;color:#17452b;font:800 clamp(1.35rem,4.5vw,2.25rem)/1 Orbitron,Montserrat,sans-serif;font-variant-numeric:tabular-nums}
+.countdown-label{display:block;margin-top:7px;color:#806629;font:700 .56rem/1 Montserrat,sans-serif;letter-spacing:.13em}
+.countdown-finished{color:#17452b;font:800 1rem/1.5 Montserrat,sans-serif}
+@media(max-width:480px){.countdown-wrap{margin-top:16px;padding:15px 10px}.countdown-grid{gap:6px}.countdown-unit{padding:11px 2px 9px}.countdown-label{font-size:.48rem;letter-spacing:.08em}}
+
 </style>
 </head>
 <body>
@@ -210,6 +222,17 @@ html,body{background:#eaf5ed!important}
  </div>
  <img class="doom-hero-image" src="https://rhglnkldrydvrfnrxirg.supabase.co/storage/v1/object/public/excelsior-site-assets/doom-home.png" alt="EXCELSIOR'27 hero artwork" fetchpriority="high">
 </main>
+
+<section class="countdown-wrap" aria-label="Countdown to EXCELSIOR'27">
+ <p class="countdown-kicker">THE COUNTDOWN IS ON</p>
+ <p class="countdown-date">05 FEBRUARY 2027 &nbsp;·&nbsp; 8:00 AM IST</p>
+ <div class="countdown-grid" id="eventCountdown" role="timer" aria-live="off">
+  <div class="countdown-unit"><span class="countdown-value" id="countDays">--</span><span class="countdown-label">DAYS</span></div>
+  <div class="countdown-unit"><span class="countdown-value" id="countHours">--</span><span class="countdown-label">HOURS</span></div>
+  <div class="countdown-unit"><span class="countdown-value" id="countMinutes">--</span><span class="countdown-label">MINUTES</span></div>
+  <div class="countdown-unit"><span class="countdown-value" id="countSeconds">--</span><span class="countdown-label">SECONDS</span></div>
+ </div>
+</section>
 
 <div class="enter-flash" id="enterFlash"></div>
 <section class="portal-panel open" id="portalPanel" aria-hidden="false" aria-label="EXCELSIOR main navigation">
@@ -250,5 +273,27 @@ html,body{background:#eaf5ed!important}
 <script src="navigation.js"></script>
 <script src="page-loader.js"></script>
 <script src="action-loader.js?v=1"></script>
+
+<script>
+(function(){
+ const target=Date.parse("2027-02-05T08:00:00+05:30");
+ const ids={days:"countDays",hours:"countHours",minutes:"countMinutes",seconds:"countSeconds"};
+ const el={};Object.keys(ids).forEach(k=>el[k]=document.getElementById(ids[k]));
+ const root=document.getElementById("eventCountdown");
+ if(!root||Object.values(el).some(x=>!x))return;
+ function update(){
+  let left=target-Date.now();
+  if(left<=0){
+   root.innerHTML='<div class="countdown-finished" style="grid-column:1/-1">EXCELSIOR\'27 IS HERE!</div>';
+   clearInterval(timer);return;
+  }
+  const total=Math.floor(left/1000);
+  const values={days:Math.floor(total/86400),hours:Math.floor(total%86400/3600),minutes:Math.floor(total%3600/60),seconds:total%60};
+  Object.keys(values).forEach(k=>el[k].textContent=String(values[k]).padStart(2,"0"));
+ }
+ update();const timer=setInterval(update,1000);
+})();
+</script>
+
 </body>
 </html>
