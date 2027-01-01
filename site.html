@@ -25,9 +25,9 @@ body{position:relative;isolation:isolate}
 .brand-logo{width:56px!important;height:56px!important;flex:0 0 56px!important;border-radius:50%!important;overflow:hidden!important;border:1px solid rgba(6,46,29,.25)!important;background:#fff!important;box-shadow:0 4px 16px rgba(6,46,29,.1)!important}
 .brand-logo img{width:100%;height:100%;object-fit:contain}
 .brand-copy strong{font:900 clamp(.95rem,2vw,1.35rem)/1 Cinzel,Georgia,serif!important;letter-spacing:.1em!important;color:var(--forest)!important;text-shadow:none!important}
-.jarvis-orb{position:relative!important;inset:auto!important;width:58px!important;height:58px!important;flex:0 0 58px!important;filter:drop-shadow(0 0 9px rgba(0,191,210,.22))!important}
-.jarvis-image{width:52px!important;height:52px!important}
-.jarvis-label{font-size:0!important}
+
+
+
 .hero.excelsior-home{position:relative!important;z-index:2!important;display:flex!important;flex-direction:column!important;align-items:center!important;min-height:0!important;height:auto!important;overflow:visible!important;padding:clamp(32px,5vw,62px) 18px 0!important;text-align:center}
 .home-title{position:relative!important;inset:auto!important;transform:none!important;width:min(100%,1100px)!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;pointer-events:none}
 .home-title h1{margin:0!important;color:var(--forest)!important;-webkit-text-fill-color:var(--forest)!important;font:900 clamp(2.7rem,8.6vw,7.1rem)/.98 Cinzel,Georgia,serif!important;letter-spacing:.045em!important;text-shadow:0 3px 0 rgba(255,255,255,.9),0 10px 28px rgba(6,46,29,.08)!important}
@@ -55,8 +55,8 @@ body{position:relative;isolation:isolate}
  .topbar{height:72px;padding:10px 16px}
  .brand-logo{width:46px!important;height:46px!important;flex-basis:46px!important}
  .brand-copy strong{font-size:.9rem!important;letter-spacing:.07em!important}
- .jarvis-orb{width:49px!important;height:49px!important;flex-basis:49px!important}
- .jarvis-image{width:44px!important;height:44px!important}
+ 
+ 
  .hero.excelsior-home{padding:36px 12px 0!important}
  .home-title h1{font-size:clamp(2.35rem,10.4vw,4rem)!important;letter-spacing:.015em!important}
  .home-title p{margin-top:10px!important;font-size:clamp(.52rem,2.5vw,.72rem)!important;letter-spacing:.13em!important}
@@ -368,6 +368,84 @@ html,body{background:#eaf3ec!important;color:var(--forest)!important;overflow-x:
 @media(max-width:700px){.excelsior-reactor-wrap{width:min(76vw,330px)}.ex-reactor-mark{font-size:6px}.jarvis-links{height:350px!important}.jarvis-links button{width:47%!important;min-height:64px!important}.jarvis-links button:nth-child(1){top:13%!important;left:50%!important}.jarvis-links button:nth-child(2){top:37%!important;left:76%!important}.jarvis-links button:nth-child(3){top:80%!important;left:66%!important}.jarvis-links button:nth-child(4){top:80%!important;left:34%!important}.jarvis-links button:nth-child(5){top:37%!important;left:24%!important}}
 @media(max-width:390px){.jarvis-links button{width:49%!important;padding:9px!important}.jarvis-link-copy{font-size:8px!important}.jarvis-link-copy small{font-size:6px!important}}
 @media(prefers-reduced-motion:reduce){.excelsior-reactor-wrap:after,.ex-reactor-plate,.ex-reactor-inner:before,.ex-reactor-inner:after,.ex-reactor-core{animation:none!important}.jarvis-panel.open .jarvis-links button{animation:none!important;opacity:1!important;transform:translate(-50%,-50%)!important}}
+
+/* EXCELSIOR'27 homepage finishing pass */
+.hero.excelsior-home{
+  min-height:0!important;
+  padding-bottom:0!important;
+}
+.explore-launch{
+  margin:clamp(14px,2.2vh,22px) auto 4px!important;
+  width:100%;
+}
+.explore-launch button{
+  min-height:48px;
+  padding:14px clamp(25px,4vw,36px);
+  border:1px solid rgba(117,226,255,.82);
+  background:linear-gradient(115deg,#0c3552 0%,#071a2d 58%,#0b2943 100%);
+  color:#e9fbff;
+  font:700 .72rem/1 Orbitron,Montserrat,sans-serif;
+  letter-spacing:.22em;
+  box-shadow:0 0 0 1px rgba(76,203,255,.12),0 8px 24px rgba(0,25,48,.2),0 0 22px rgba(50,190,245,.16);
+  cursor:pointer;
+}
+.explore-launch button:focus-visible{
+  outline:2px solid #a8efff;
+  outline-offset:4px;
+}
+.countdown-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:clamp(5px,1.4vw,10px)!important;
+  width:100%;
+}
+.countdown-unit{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.countdown-value{
+  white-space:nowrap;
+  font-size:clamp(1.05rem,3.8vw,2.25rem)!important;
+}
+.countdown-label{
+  white-space:nowrap;
+  font-size:clamp(.42rem,1.05vw,.58rem)!important;
+  letter-spacing:.08em!important;
+}
+#jarvisPanel .jarvis-links button:focus-visible,
+#jarvisClose:focus-visible{
+  outline:2px solid #9aeaff!important;
+  outline-offset:4px!important;
+}
+@media(max-width:480px){
+  .countdown-wrap{
+    width:calc(100% - 24px)!important;
+    padding:13px 7px 14px!important;
+  }
+  .countdown-grid{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:5px!important;
+  }
+  .countdown-unit{
+    padding:10px 1px 9px!important;
+    border-radius:9px!important;
+  }
+  .countdown-value{
+    font-size:clamp(1rem,5.1vw,1.42rem)!important;
+  }
+  .countdown-label{
+    font-size:clamp(.39rem,1.95vw,.49rem)!important;
+    letter-spacing:.045em!important;
+  }
+  .explore-launch{margin-top:13px!important}
+  .explore-launch button{min-height:45px;padding:12px 25px}
+}
+@media(prefers-reduced-motion:reduce){
+  .explore-launch button{transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -395,12 +473,13 @@ html,body{background:#eaf3ec!important;color:var(--forest)!important;overflow-x:
   <h1>EXCELSIOR’27</h1>
   <p>INTRACOLLEGE EVENT</p>
  </div>
+<div class="explore-launch"><button id="integratedExplore" type="button"><span>⌖</span><span>EXPLORE</span><span>↗</span></button></div>
 <div class="excelsior-reactor-wrap" role="img" aria-label="Detailed blue J.A.R.V.I.S. arc reactor">
   <div class="ex-reactor-plate"></div><div class="ex-reactor-vane"></div>
   <span class="ex-reactor-mark left">MK · XXVII</span><span class="ex-reactor-mark right">ARC CORE<br>100% OUTPUT</span>
   <div class="ex-reactor-inner"><span class="ex-reactor-core"></span></div>
-</div<p class="ex-reactor-caption">J.A.R.V.I.S. ENERGY CORE // ONLINE</p>
-<div class="explore-launch"><button id="integratedExplore" type="button"><span>⌖</span><span>EXPLORE</span><span>↗</span></button></div>
+</div>
+<p class="ex-reactor-caption">J.A.R.V.I.S. ENERGY CORE // ONLINE</p>
 </main>
 
 <section class="countdown-wrap" aria-label="Countdown to EXCELSIOR'27">
@@ -415,7 +494,7 @@ html,body{background:#eaf3ec!important;color:var(--forest)!important;overflow-x:
 </section>
 
 <div class="enter-flash" id="enterFlash"></div>
-<section class="portal-panel open" id="portalPanel" aria-hidden="false" aria-label="EXCELSIOR main navigation">
+<section class="portal-panel" id="portalPanel" aria-hidden="true" aria-label="EXCELSIOR main navigation">
  <div class="portal-command">
   <div class="portal-atmosphere"></div>
   <div class="portal-topline"><span>EXCELSIOR'27</span><i></i><small>COMMAND INTERFACE / SECURE ACCESS</small></div>
@@ -443,7 +522,7 @@ html,body{background:#eaf3ec!important;color:var(--forest)!important;overflow-x:
    <button type="button" data-target="REGISTRATIONS"><span class="jarvis-link-icon">▣</span><span class="jarvis-link-copy">REGISTRATION<small>ACCESS EVENT REGISTRATION</small></span><i class="jarvis-link-arrow"></i></button>
    <button type="button" data-target="PROFILE"><span class="jarvis-link-icon">●</span><span class="jarvis-link-copy">PROFILE<small>PARTICIPANT COMMAND PROFILE</small></span><i class="jarvis-link-arrow"></i></button>
    <button type="button" data-target="BROCHURE"><span class="jarvis-link-icon">≡</span><span class="jarvis-link-copy">BROCHURE<small>EVENT PROTOCOLS &amp; GUIDELINES</small></span><i class="jarvis-link-arrow"></i></button>
-   <button type="button" data-target="CONTACTS"><span class="jarvis-link-icon">◉</span><span class="jarvis-link-copy">CONTACT US<small>CONNECT WITH EXCELSIOR COMMAND</small></span><i class="jarvis-link-arrow"></i></button>
+   <button type="button" data-target="CONTACTS"><span class="jarvis-link-icon">◉</span><span class="jarvis-link-copy">CONTACT<small>CONNECT WITH EXCELSIOR COMMAND</small></span><i class="jarvis-link-arrow"></i></button>
   </nav>
   <div class="jarvis-status"><i></i>CORE ONLINE &nbsp;•&nbsp; SECURE LINK &nbsp;•&nbsp; READY</div>
  </div>
@@ -472,7 +551,31 @@ html,body{background:#eaf3ec!important;color:var(--forest)!important;overflow-x:
  }
  update();const timer=setInterval(update,1000);
 })();
-<script>(()=>{const e=document.getElementById("integratedExplore"),o=document.getElementById("jarvisButton");if(e&&o)e.addEventListener("click",()=>o.click())})();</script>
+
+// Both launch controls open the same J.A.R.V.I.S. navigation overlay.
+window.openPortal=function(){
+  const trigger=document.getElementById("jarvisButton");
+  if(trigger) trigger.click();
+};
+window.openBrochure=function(){ window.location.href="brochure.html"; };
+const exploreTrigger=document.getElementById("integratedExplore");
+if(exploreTrigger) exploreTrigger.addEventListener("click",window.openPortal);
+
+const orbTrigger=document.getElementById("jarvisButton");
+const closeTrigger=document.getElementById("jarvisClose");
+const hud=document.getElementById("jarvisPanel");
+if(orbTrigger){
+  orbTrigger.setAttribute("aria-controls","jarvisPanel");
+  orbTrigger.setAttribute("aria-expanded","false");
+  orbTrigger.addEventListener("click",()=>orbTrigger.setAttribute("aria-expanded","true"));
+}
+if(closeTrigger && orbTrigger) closeTrigger.addEventListener("click",()=>orbTrigger.setAttribute("aria-expanded","false"));
+if(hud && orbTrigger) hud.addEventListener("click",event=>{
+  if(event.target===hud) orbTrigger.setAttribute("aria-expanded","false");
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape" && orbTrigger) orbTrigger.setAttribute("aria-expanded","false");
+});
 
 </body>
 </html>
