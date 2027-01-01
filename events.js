@@ -64,6 +64,12 @@ async function loadLiveEventContent() {
               ? [label, feeText]
               : [label, value]
           );
+          if (cardKey === 'JUNIOR QUIZ') {
+            const finalFee = String(portal.note || '').match(/Finals:\s*₹\s*([\d,]+)/i);
+            if (finalFee) data.details = data.details.map(([label, value]) =>
+              label === 'FINALS FEE' ? [label, '₹' + finalFee[1] + ' per qualified team'] : [label, value]
+            );
+          }
           if (portal.note) data.points = String(portal.note).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 5);
         }
         const title = section.querySelector('h2');
