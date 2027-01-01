@@ -31,7 +31,8 @@ const LIVE_EVENT_ASSETS = {
   'JUNIOR QUIZ':'junior_quiz',
   'SENIOR QUIZ':'senior_quiz',
   'MEME & SLOGAN':'quip_wars',
-  'POSTER':'lokid_loaded'
+  'POSTER':'lokid_loaded',
+  'SURPRISE GAMES':'surprise_games'
 };
 async function loadLiveEventContent() {
   try {
@@ -48,6 +49,7 @@ async function loadLiveEventContent() {
     document.querySelectorAll('.event-section[data-event]').forEach(section => {
       const cardKey = section.dataset.event;
       const portal = portals.get(LIVE_EVENT_KEYS[cardKey]);
+      if (registrationState.ok === true) section.hidden = !portal;
       if (portal) {
         section.hidden = portal.enabled === false;
         const data = EVENT_OVERLAYS[cardKey];
@@ -61,7 +63,7 @@ async function loadLiveEventContent() {
           data.details = [
             ['FORMAT', format],
             ['TEAM SIZE', teamSize],
-            ['REGISTRATION FEE', fee > 0 ? '₹' + fee.toLocaleString('en-IN') : 'FREE'],
+            ['REGISTRATION FEE', fee > 0 ? '₹' + fee.toLocaleString('en-IN') + (portal.team ? ' per team' : '') : 'FREE'],
             ['ABSTRACT / FILE', portal.requires_abstract ? 'Submission required' : 'Not required']
           ];
           if (portal.note) data.points = String(portal.note).split(/(?<=[.!?])\\s+/).filter(Boolean).slice(0, 5);
