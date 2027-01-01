@@ -44,11 +44,11 @@
     const email=emailInput.value.trim().toLowerCase();
     const phone=phoneInput.value.replace(/\D/g,'').slice(-10);
     emailInput.value=email;phoneInput.value=phone;
-    if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)){status.textContent='ENTER YOUR REGISTERED GMAIL ADDRESS.';emailInput.focus();return;}
-    if(!/^\d{10}$/.test(phone)){status.textContent='ENTER YOUR REGISTERED 10-DIGIT MOBILE NUMBER.';phoneInput.focus();return;}
-    button.disabled=true;status.textContent='VERIFYING GMAIL AND MOBILE NUMBER…';
-    try{const result=await api({email,phone});if(!result.accessToken||!result.master)throw new Error('PROFILE ACCESS COULD NOT BE CREATED. PLEASE TRY AGAIN.');const expiresAt=Number(result.sessionExpiresAt||Date.now()+30*60*1000);localStorage.setItem(key,JSON.stringify({accessToken:result.accessToken,master:result.master,expiresAt}));status.textContent='VERIFIED • OPENING PROFILE…';location.replace('profile.html');}
-    catch(error){status.textContent=error.message||'REGISTERED GMAIL OR MOBILE NUMBER COULD NOT BE VERIFIED.';button.disabled=false;}
+    if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)){status.textContent='Please enter the Gmail address linked to your Master Registration.';emailInput.focus();return;}
+    if(!/^\d{10}$/.test(phone)){status.textContent='Please enter the 10-digit mobile number linked to your Master Registration.';phoneInput.focus();return;}
+    button.disabled=true;status.textContent='Securely verifying your registered Gmail address and mobile number…';
+    try{const result=await api({email,phone});if(!result.accessToken||!result.master)throw new Error('We couldn’t open your profile right now. Please try again.');const expiresAt=Number(result.sessionExpiresAt||Date.now()+30*60*1000);localStorage.setItem(key,JSON.stringify({accessToken:result.accessToken,master:result.master,expiresAt}));status.textContent='VERIFIED • OPENING PROFILE…';location.replace('profile.html');}
+    catch(error){status.textContent=error.message||'We couldn’t verify your details. Please check your registered Gmail address and mobile number.';button.disabled=false;}
   };
   button.addEventListener('click',verify);
   [emailInput,phoneInput].forEach(input=>input.addEventListener('keydown',event=>{if(event.key==='Enter')verify()}));
