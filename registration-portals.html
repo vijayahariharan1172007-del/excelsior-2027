@@ -20,11 +20,11 @@
   <div class="portal-heading"><p id="portalSerial">01</p><h2 id="portalTitle">EVENT</h2><span id="portalSubtitle">EVENT REGISTRATION</span></div>
   <form id="registrationForm" class="reg-card" novalidate><div class="card-web"></div><div class="portal-description" id="portalDescription"></div>
     <div class="section-title"><span>01</span> PARTICIPANT VERIFICATION</div>
-    <div class="verify-block"><div class="verify-head"><span>MASTER ID</span><b>PARTICIPANT IDENTITY</b></div><label>MASTER ID<input id="masterId" name="masterId" type="text" placeholder="EX26-000000" maxlength="11" autocomplete="off" required></label><label>REGISTERED GMAIL<input id="registeredEmail" name="registeredEmail" type="email" placeholder="yourname@gmail.com" autocomplete="email" required></label><span class="field-status">Enter the Master ID created during pre-registration.</span></div>
-    <div class="verify-block"><div class="verify-head"><span>REGISTERED MOBILE NUMBER</span><b>IDENTITY VERIFICATION</b></div><label>REGISTERED MOBILE NUMBER<input id="mobile" name="mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit registered mobile" autocomplete="tel" required></label><span class="field-status">Use the same mobile number linked to this Master ID.</span></div>
+    <div class="verify-block"><div class="verify-head"><span>MASTER ID</span><b>PARTICIPANT IDENTITY</b></div><label>MASTER ID<input id="masterId" name="masterId" type="text" placeholder="EX26-000000" maxlength="11" autocomplete="off" required></label><label>REGISTERED GMAIL<input id="registeredEmail" name="registeredEmail" type="email" placeholder="yourname@gmail.com" autocomplete="email" required></label><span class="field-status">Enter the Master ID issued when you completed your pre-registration.</span></div>
+    <div class="verify-block"><div class="verify-head"><span>REGISTERED MOBILE NUMBER</span><b>IDENTITY VERIFICATION</b></div><label>REGISTERED MOBILE NUMBER<input id="mobile" name="mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit registered mobile" autocomplete="tel" required></label><span class="field-status">Enter the mobile number associated with this Master ID.</span></div>
     <div id="verifiedSessionNotice" class="registration-warning" hidden aria-live="polite"></div>
-    <div id="teamFields" class="team-fields" hidden><div class="section-title"><span>02</span> TEAM MEMBERS</div><p class="portal-description">Add each additional participant using their registered Gmail address and mobile number.</p><div id="teamList"></div><button class="portal-btn" id="addMember" type="button">+ ADD TEAM MEMBER</button></div>
-    <div id="abstractInfo" class="registration-warning" hidden><strong>SUBMISSION REQUIRED</strong><span>This event requires an abstract/submission. Complete it through the Abstract Submission portal after registration.</span></div>
+    <div id="teamFields" class="team-fields" hidden><div class="section-title"><span>02</span> TEAM MEMBERS</div><p class="portal-description">For every additional team member, enter the Gmail address and mobile number linked to their own Master Registration.</p><div id="teamList"></div><button class="portal-btn" id="addMember" type="button">+ ADD TEAM MEMBER</button></div>
+    <div id="abstractInfo" class="registration-warning" hidden><strong>SUBMISSION REQUIRED</strong><span>This event requires a separate submission. After completing event registration, open the Abstract Submission portal and upload the required work.</span></div>
     <button class="submit-btn" id="submitBtn" type="submit"><span>CONTINUE TO PAYMENT →</span></button><p id="formStatus" class="form-status" role="status"></p>
   </form>
 </section>
@@ -34,21 +34,21 @@
   <div class="gate-card event-payment-card">
     <div class="gate-meta"><span>EVENT</span><b id="gateType">EVENT REGISTRATION</b></div>
     <div class="event-payment-main">
-      <div class="event-payment-total"><small>AMOUNT TO PAY</small><strong id="gateAmount">₹0</strong><span id="gateNote">Scan the QR code or use Pay Now.</span></div>
+      <div class="event-payment-total"><small>AMOUNT TO PAY</small><strong id="gateAmount">₹0</strong><span id="gateNote">Scan the QR code with any supported UPI app, or select “Pay Now” to open your payment app.</span></div>
       <div class="event-payment-qr"><div class="gate-qr" id="gateQr" aria-label="UPI payment QR code"></div><small>SCAN WITH ANY UPI APP</small></div>
     </div>
     <a class="event-pay-now" id="gatePayNow" href="#" role="button">PAY NOW <span>↗</span></a>
     <div class="event-payment-divider"><span>AFTER PAYMENT</span></div>
     <label class="event-utr-label" id="utrWrap">UPI TRANSACTION ID / UTR
       <input id="gateUtr" type="text" placeholder="Enter the UTR from your payment app" autocomplete="off" maxlength="40" inputmode="text">
-      <small>Enter the transaction reference shown in your UPI app. Payment will remain subject to organiser verification.</small>
+      <small>After completing payment, enter the UPI transaction reference (UTR) shown in your payment app. Your payment will be confirmed after organiser verification.</small>
     </label>
     <button class="continue-btn" id="continueToPortal" type="button">VERIFY UTR &amp; COMPLETE REGISTRATION <b>→</b></button>
     <p class="gate-status" id="gateStatus" role="status"></p>
   </div>
 </section>
 </main>
-<div class="creation-overlay" id="creationOverlay" hidden aria-live="polite" aria-busy="true"><div class="creation-card"><div class="creation-reactor"><span></span><span></span><img src="jarvis.webp" alt="J.A.R.V.I.S."></div><p class="creation-kicker">J.A.R.V.I.S. // SECURE REGISTRATION</p><h2>REGISTERING FOR EVENT</h2><div class="creation-status" id="creationStatus">VERIFYING DETAILS…</div><div class="creation-progress"><i></i></div><small>Please keep this page open. Your event registration is being created.</small></div></div>
+<div class="creation-overlay" id="creationOverlay" hidden aria-live="polite" aria-busy="true"><div class="creation-card"><div class="creation-reactor"><span></span><span></span><img src="jarvis.webp" alt="J.A.R.V.I.S."></div><p class="creation-kicker">J.A.R.V.I.S. // SECURE REGISTRATION</p><h2>REGISTERING FOR EVENT</h2><div class="creation-status" id="creationStatus">VERIFYING DETAILS…</div><div class="creation-progress"><i></i></div><small>Please keep this page open while we securely process your event registration.</small></div></div>
 <div class="success-overlay event-success-overlay" id="successOverlay" hidden>
   <div class="success-card event-success-card">
     <div class="event-success-glow" aria-hidden="true"></div>
@@ -58,7 +58,7 @@
     <p class="event-success-state">EVENT REGISTRATION SUCCESSFUL</p>
     <span class="success-label">CONFIRMED EVENT</span>
     <h3 id="successEvent" class="success-name"></h3>
-    <p class="master-code-note" id="successMessage">Your participant details have been registered successfully.</p>
+    <p class="master-code-note" id="successMessage">Your event registration request has been received successfully. Any applicable payment and submission requirements will be verified by the organising team.</p>
     <div class="event-success-summary">
       <div><small>PARTICIPATION</small><strong id="successTeamSummary">INDIVIDUAL</strong></div>
       <div><small>EVENT FEE</small><strong id="successFeeSummary">FREE</strong></div>
@@ -71,6 +71,6 @@
     <p class="event-success-footer">EPISTEME · EXCELSIOR’27</p>
   </div>
 </div>
-<div class="identity-error-overlay" id="identityErrorOverlay" hidden aria-live="assertive"><div class="identity-error-card"><img class="identity-error-image" src="assets/error-overlay.svg" alt=""><strong>IDENTITY VERIFICATION FAILED</strong><span id="identityErrorText">The Master ID, Gmail or mobile number does not match.</span></div></div>
+<div class="identity-error-overlay" id="identityErrorOverlay" hidden aria-live="assertive"><div class="identity-error-card"><img class="identity-error-image" src="assets/error-overlay.svg" alt=""><strong>IDENTITY VERIFICATION FAILED</strong><span id="identityErrorText">We couldn’t verify the details provided. Please check your Master ID, registered Gmail address and mobile number, then try again.</span></div></div>
 <div class="jarvis-panel" id="jarvisPanel" aria-hidden="true"><div class="jarvis-hud" role="dialog" aria-label="J.A.R.V.I.S. command interface"><header class="jarvis-hud-header"><div class="jarvis-brand"><strong>J A R V I S</strong><span>YOUR EVENT ASSISTANT</span><i class="jarvis-header-line"></i></div><div class="jarvis-header-meta"><b>NAVIGATE</b> • EXPLORE • ACHIEVE</div></header><button class="jarvis-close" id="jarvisClose" type="button">CLOSE INTERFACE</button><section class="jarvis-core-zone"><div class="jarvis-core"><span class="core-ring a"></span><span class="core-ring b"></span><img src="jarvis.webp" alt="J.A.R.V.I.S."><span class="core-scan"></span></div><div class="jarvis-core-label"><strong>J.A.R.V.I.S.</strong><span>COMMAND CORE // ONLINE</span></div></section><nav class="jarvis-links"><button type="button" data-target="HOME"><span class="jarvis-link-icon">⌂</span><span class="jarvis-link-copy">HOME<small>RETURN TO COMMAND DECK</small></span><i class="jarvis-link-arrow"></i></button><button type="button" data-target="REGISTRATIONS"><span class="jarvis-link-icon">▣</span><span class="jarvis-link-copy">REGISTRATION<small>ACCESS EVENT REGISTRATION</small></span><i class="jarvis-link-arrow"></i></button><button type="button" data-target="PROFILE"><span class="jarvis-link-icon">●</span><span class="jarvis-link-copy">PROFILE<small>PARTICIPANT COMMAND PROFILE</small></span><i class="jarvis-link-arrow"></i></button><button type="button" data-target="BROCHURE"><span class="jarvis-link-icon">≡</span><span class="jarvis-link-copy">BROCHURE<small>EVENT PROTOCOLS &amp; GUIDELINES</small></span><i class="jarvis-link-arrow"></i></button><button type="button" data-target="CONTACTS"><span class="jarvis-link-icon">◉</span><span class="jarvis-link-copy">CONTACT US<small>CONNECT WITH EXCELSIOR COMMAND</small></span><i class="jarvis-link-arrow"></i></button></nav><div class="jarvis-status"><i></i>CORE ONLINE • SECURE LINK • READY</div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="page-loader.js"></script><script src="registration-portals.js?v=38"></script><script src="abstract-selection.js?v=1"></script><script src="action-loader.js?v=1"></script></body></html>
