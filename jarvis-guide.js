@@ -23,8 +23,8 @@ return how+required}
 document.addEventListener('focusin',e=>{const el=e.target;if(el.matches('input:not([type=hidden]),textarea,select'))show('For '+fieldName(el)+': '+fieldHint(el),'You can correct the entry before continuing.');},true);
 document.addEventListener('invalid',e=>{const el=e.target;if(el.matches('input,textarea,select'))show('Please correct '+fieldName(el)+'.',el.validationMessage||fieldHint(el),true);},true);
 document.addEventListener('click',e=>{const el=e.target.closest('button,a,[role=button]');if(!el||root.contains(el)||el.closest('#jarvisGuide'))return;
-if(el.closest('.jarvis-panel,.hud'))return;
-if(el.matches('input[type=submit],button[type=submit]')||el.closest('form'))return;
+const jarvisNav=el.closest('.jarvis-links button,.hud-nav a');if(jarvisNav){const destination=clean(jarvisNav.innerText||jarvisNav.dataset.target||'selected section');show('Opening '+destination+'.','J.A.R.V.I.S. is taking you to that section. Use the HOME link or your browser back button to return.');return}if(el.matches('.jarvis-close,.close')){show('Closing the J.A.R.V.I.S. interface.','You will return to the page underneath.');return}
+if(el.matches('input[type=submit],button[type=submit]')){show('You selected '+clean(el.innerText||el.value||'Submit')+'.','Your details will be checked. If something needs correction, the page will identify the field. Avoid submitting repeatedly.');return}
 const text=clean(el.innerText||el.getAttribute('aria-label')||el.title||'This control');
 if(el.matches('a[href]')){const href=el.getAttribute('href')||'';if(href.startsWith('#'))show(text+' opens a section on this page.','The page will move to that section.');else if(!/^(javascript:|mailto:|tel:)/i.test(href))show('You selected '+text+'.','This opens the linked page. Your current page will be left; use HOME or the back button to return.');else show('You selected '+text+'.','Your device will open the associated app or action.');return}
 const t=text.toLowerCase();
