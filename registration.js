@@ -6,7 +6,7 @@
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const years=['1st Year','2nd Year','3rd Year','4th Year','Intern'];
  function rows(){return [...participants.querySelectorAll('.participant-card')]}
- function readRows(){return rows().map(row=>({name:row.querySelector('[data-field="name"]').value.trim(),email:row.querySelector('[data-field="email"]').value.trim().toLowerCase(),phone:row.querySelector('[data-field="phone"]').value.replace(/\D/g,'').slice(-10),year:row.querySelector('[data-field="year"]').value}))}
+ function readRows(){return rows().map(row=>({name:row.querySelector('[data-field="name"]').value.trim(),email:row.querySelector('[data-field="email"]').value.trim().toLowerCase(),phone:row.querySelector('[data-field="phone"]').value.replace(/\D/g,'').slice(-10),year:row.querySelector('[data-field="year"]').value,emailProof:emailProofs.get(row.querySelector('[data-field="email"]').value.trim().toLowerCase())||''}))}
  function save(){sessionStorage.setItem('exc_pre_group_draft',JSON.stringify(readRows()))}
  function addRow(value={}){if(rows().length>=5){status.textContent='A maximum of 5 participants can be added.';return}
   const n=rows().length+1,row=document.createElement('section');row.className='participant-card';
