@@ -86,7 +86,7 @@ async function boot(){
   const live=ORDER.map(([key,serial,title])=>{
    const p=map.get(key);
    return p?{...p,serial:String(p.serial||serial).padStart(2,'0'),displayTitle:title,...(key==='symposium-1'||key==='symposium-2'?{teamMin:3,teamMax:5}:key==='junior-quiz'?{teamMin:3,teamMax:3}:{teamMin:1,teamMax:1})}:null;
-  }).filter(Boolean).filter(x=>x.enabled!==false).filter(x=>x.key!=='surprise-games'||auth.master.year==='1st Year');
+  }).filter(Boolean).filter(x=>x.enabled!==false).filter(x=>auth.master.year==='1st Year'?x.key==='surprise-games':x.key!=='surprise-games');
   if(live.length) events=live;
   renderEventChoices();
   $('loaderStatus').textContent='SELECT EVENT TO CONTINUE';
