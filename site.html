@@ -97,6 +97,31 @@ html,body{background:#eaf5ed!important}
  .command-node>i{right:18px!important}
 }
 
+
+/* Soft milky-gold navigation with a restrained hover lift */
+.command-node{
+ background:linear-gradient(110deg,rgba(255,250,226,.96),rgba(241,231,190,.94))!important;
+ border:1px solid rgba(157,125,49,.35)!important;
+ color:#26351f!important;
+ box-shadow:0 3px 10px rgba(104,86,39,.10),inset 0 1px 0 rgba(255,255,255,.9)!important;
+}
+.command-node:before{display:block!important;border:1px solid rgba(255,255,255,.52)!important;border-radius:9px!important}
+.command-node:after{background:rgba(128,103,43,.28)!important;box-shadow:none!important}
+.command-node .node-icon{color:#806629!important;text-shadow:none!important}
+.command-node b{color:#26351f!important}
+.command-node small{color:#76683f!important}
+.command-node>i{border-top-color:#806629!important;border-right-color:#806629!important}
+.command-node:hover,.command-node:focus-visible{
+ transform:translateY(-3px)!important;
+ background:linear-gradient(110deg,#fffdf2,#e9dcae)!important;
+ border-color:#b79a4e!important;
+ box-shadow:0 8px 18px rgba(112,91,37,.18),0 0 0 3px rgba(198,174,105,.12),inset 0 1px 0 #fff!important;
+ outline:none!important;
+}
+.command-node:hover .node-icon,.command-node:focus-visible .node-icon{color:#98772d!important}
+.command-node:hover>i,.command-node:focus-visible>i{border-color:#98772d!important}
+@media(prefers-reduced-motion:reduce){.command-node{transition:none!important}}
+
 </style>
 </head>
 <body>
