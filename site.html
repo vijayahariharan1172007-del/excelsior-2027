@@ -303,36 +303,35 @@ html,body{background:#eaf3ec!important;color:var(--forest)!important;overflow-x:
 @media(prefers-reduced-motion:reduce){#portalPanel .command-node{animation:none!important;transition:none!important}}
 
 
-/* Premium button typography refinement */
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+/* Refined button typography — balanced for mobile */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap');
 #portalPanel .command-node .node-text b{
   font-family:'Manrope','Avenir Next',Arial,sans-serif!important;
-  font-size:clamp(1.12rem,2.35vw,1.42rem)!important;
+  font-size:clamp(1rem,1.8vw,1.16rem)!important;
   font-weight:800!important;
-  letter-spacing:.045em!important;
+  letter-spacing:.035em!important;
   line-height:1.15!important;
   color:#153d29!important;
   text-rendering:optimizeLegibility!important;
 }
 #portalPanel .command-node .node-text small{
   font-family:'Manrope','Avenir Next',Arial,sans-serif!important;
-  font-size:clamp(.61rem,1.1vw,.7rem)!important;
+  font-size:clamp(.57rem,.95vw,.64rem)!important;
   font-weight:700!important;
-  letter-spacing:.105em!important;
+  letter-spacing:.085em!important;
   line-height:1.25!important;
   color:#806d42!important;
 }
 @media(max-width:620px){
  #portalPanel .command-node .node-text b{
-  font-size:clamp(1.04rem,4.35vw,1.23rem)!important;
-  letter-spacing:.035em!important;
+  font-size:1rem!important;
+  letter-spacing:.025em!important;
  }
  #portalPanel .command-node .node-text small{
-  font-size:clamp(.54rem,2.2vw,.62rem)!important;
-  letter-spacing:.07em!important;
+  font-size:.56rem!important;
+  letter-spacing:.06em!important;
  }
 }
-
 </style>
 </head>
 <body>
