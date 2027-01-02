@@ -53,6 +53,8 @@ async function loadLiveEventContent() {
       if (portal) {
         section.hidden = portal.enabled === false;
         const data = EVENT_OVERLAYS[cardKey];
+        const cardRow = (contentState.pages || []).find(item => item.key === 'event-card:' + LIVE_EVENT_KEYS[cardKey] && item.enabled !== false);
+        if (cardRow && data) { try { const custom = JSON.parse(cardRow.content || '{}'); Object.assign(data, custom); } catch {} }
         if (data) {
           if (portal.title != null && portal.title !== '') data.title = String(portal.title);
           if (portal.subtitle != null) data.subtitle = String(portal.subtitle);
@@ -83,7 +85,10 @@ async function loadLiveEventContent() {
       }
       const assetKey = LIVE_EVENT_ASSETS[cardKey];
       const image = section.querySelector('.stone-visual img');
-      if (assetKey && assets[assetKey] && image) image.src = assets[assetKey];
+      const cardRow = (contentState.pages || []).find(item => item.key === 'event-card:' + LIVE_EVENT_KEYS[cardKey] && item.enabled !== false);
+      let cardImage = ''; try { cardImage = JSON.parse(cardRow?.content || '{}').image || ''; } catch {}
+      if (cardImage && image) image.src = cardImage;
+      else if (assetKey && assets[assetKey] && image) image.src = assets[assetKey];
     });
   } catch (error) {
     // Keep the built-in event content available if the live content endpoint is unavailable.
