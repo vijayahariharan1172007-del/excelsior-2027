@@ -1,4 +1,12 @@
 const {supabase,ok,fail,verifyProof,getSupabaseClient}=require('../lib/server');
+async function abstractEnabled(eventKey){
+  const keys=['abstract_submission_global','abstract_submission:'+eventKey];
+  const {data,error}=await supabase.from('system_settings').select('key,value_json').in('key',keys);
+  if(error)throw error;
+  const map=new Map((data||[]).map(x=>[x.key,x.value_json]));
+  const read=v=>v&&typeof v==='object'&&Object.prototype.hasOwnProperty.call(v,'value')?v.value:v;
+  return read(map.get('abstract_submission_global'))!==false&&read(map.get('abstract_submission:'+eventKey))!==false;
+}
 
 const fallbackSubmissionEvent=(eventKey,eventTitle)=>{
   const k=String(eventKey||'').toLowerCase(), t=String(eventTitle||'').toLowerCase();
@@ -19,7 +27,7 @@ async function getEligibleRegistrations(masterId){
   const portalMap=new Map((portalsRes.data||[]).map(p=>[String(p.key),p]));
   return (regsRes.data||[]).filter(r=>{
     const p=portalMap.get(String(r.event_key));
-    return p?.requires_abstract===true || fallbackSubmissionEvent(r.event_key,r.event);
+    return p?.enabled!==false && (p?.requires_abstract===true || fallbackSubmissionEvent(r.event_key,r.event));
   });
 }
 
@@ -36,20 +44,22 @@ module.exports=async(req,res)=>{
 
     const eligible=await getEligibleRegistrations(id);
     if(b.action==='eligible'){
-      const ids=eligible.map(r=>r.id);
+      const enabledEligible=[];for(const r of eligible){if(await abstractEnabled(r.event_key))enabledEligible.push(r);}
+      const ids=enabledEligible.map(r=>r.id);
       let submitted=[];
       if(ids.length){
         const ex=await supabase.from('abstract_submissions').select('event_registration_id,status').in('event_registration_id',ids);
         if(ex.error)throw ex.error;
         submitted=ex.data||[];
       }
-      return ok(res,{ok:true,events:eligible.map(r=>{const ex=submitted.find(x=>x.event_registration_id===r.id);return {eventKey:r.event_key,eventTitle:r.event,submitted:!!ex,status:ex?.status||null}})});
+      return ok(res,{ok:true,events:enabledEligible.map(r=>{const ex=submitted.find(x=>x.event_registration_id===r.id);return {eventKey:r.event_key,eventTitle:r.event,submitted:!!ex,status:ex?.status||null}})});
     }
 
     const eventKey=String(b.eventKey||'').trim();
     if(!eventKey)return fail(res,400,'Event is required');
     const reg=eligible.find(r=>String(r.event_key).toLowerCase()===eventKey.toLowerCase());
     if(!reg)return fail(res,403,'Your account does not currently have an event registration that requires a file submission.');
+    if(!(await abstractEnabled(eventKey)))return fail(res,503,'Abstract submission for this event is currently closed by the organisers.');
     const teamId=reg.team_id||null;
     let teamMasterIds=[id];
     if(teamId){
@@ -72,7 +82,6 @@ module.exports=async(req,res)=>{
       // Event-specific file extensions are validated below; the upload limit is 10 MB.
       if(!fileName)return fail(res,400,'Submission file name is required');
       if(isSymposium(reg.event_key)&&!isPdf(fileName,fileType))return fail(res,400,'Please upload your symposium abstract as a PDF file.');
-      if(!isAllowedEventFile(reg.event_key,fileName))return fail(res,400,reg.event_key==='senior-quiz'?'E-poster entries must be PDF, JPG or PNG files.':'Meme entries must be JPG, PNG, GIF, MP4 or WEBM files.');
       if(!isAllowedEventFile(reg.event_key,fileName))return fail(res,400,reg.event_key==='senior-quiz'?'E-poster entries must be PDF, JPG or PNG files.':'Meme entries must be JPG, PNG, GIF, MP4 or WEBM files.');
       if(!Number.isFinite(fileSize)||fileSize<=0||fileSize>10*1024*1024)return fail(res,400,'Your file exceeds the 10 MB upload limit. Please choose a smaller file.');
       const safeName=fileName.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-140);

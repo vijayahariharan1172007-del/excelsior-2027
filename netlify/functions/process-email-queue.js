@@ -1,7 +1,27 @@
-const {supabase,getMailer,getRuntimeSecret}=require('../../lib/server');
+const {supabase,getMailer,getRuntimeSecret,renderEmailTemplate}=require('../../lib/server');
 
 const RETRY_DELAYS=[60,300,900,1800,3600];
 exports.config={schedule:'*/5 * * * *'};
+
+async function queuedTemplate(row){
+  const category=String(row.category||'');
+  const meta=row.metadata&&typeof row.metadata==='object'?row.metadata:{};
+  if(category==='master-registration'&&meta.masterId){
+    const [person,credential]=await Promise.all([
+      supabase.from('master_registrations').select('full_name,email').eq('master_id',String(meta.masterId)).maybeSingle(),
+      supabase.from('qr_credentials').select('token').eq('master_id',String(meta.masterId)).eq('qr_status','active').maybeSingle()
+    ]);
+    const base=String(await getRuntimeSecret('public_base_url',process.env.PUBLIC_BASE_URL||process.env.URL||'')).trim().replace(/\/$/,'');
+    const qrLink=credential.data?.token&&base?base+'/qr-display.html?token='+encodeURIComponent(credential.data.token):'';
+    return renderEmailTemplate('master-registration',{subject:row.subject,text:row.text_body||'',html:row.html_body||''},{name:person.data?.full_name||'Participant',email:person.data?.email||row.recipient_email,master_id:String(meta.masterId),qr_link:qrLink});
+  }
+  if(category==='event-registration'&&meta.eventKey){
+    const {data}=await supabase.from('event_registrations').select('name,event,fee,team_members').eq('event_key',String(meta.eventKey)).eq('email',String(row.recipient_email)).order('created_at',{ascending:false}).limit(1).maybeSingle();
+    const title=data?.event||String(row.subject||'').replace(/^.*?—\s*/,'').replace(/\s+registration received$/i,'');
+    return renderEmailTemplate('event-registration',{subject:row.subject,text:row.text_body||'',html:row.html_body||''},{name:data?.name||'Participant',email:row.recipient_email,event_title:title,event_key:String(meta.eventKey),fee:String(data?.fee||0),team_count:String(meta.teamCount||1),submission_required:/abstract|submission/i.test(row.text_body||'')?'Yes':'No'});
+  }
+  return {subject:row.subject,text:row.text_body||'',html:row.html_body||undefined};
+}
 
 exports.handler=async()=>{
   const now=new Date().toISOString();
@@ -18,7 +38,8 @@ exports.handler=async()=>{
     if(claim.error)throw claim.error;
     if(!claim.data){skipped++;continue;}
     try{
-      await mailer.sendMail({from:"EXCELSIOR'27 Registration <"+sender+">",to:row.recipient_email,subject:row.subject,text:row.text_body||'',html:row.html_body||undefined});
+      const message=await queuedTemplate(row);
+      await mailer.sendMail({from:"EXCELSIOR'27 Registration <"+sender+">",to:row.recipient_email,...message});
       const done=await supabase.from('outbound_email_queue').update({status:'sent',sent_at:new Date().toISOString(),last_error:null}).eq('id',row.id);
       if(done.error)throw done.error;
       sent++;

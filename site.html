@@ -93,5 +93,6 @@ const transition=byId("transition"),transitionText=byId("transitionText");hud?.q
 const canvas=byId("particleCanvas"),ctx=canvas?.getContext("2d");if(canvas&&ctx&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){let particles=[];function resize(){const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";ctx.setTransform(dpr,0,0,dpr,0,0);particles=Array.from({length:Math.min(55,Math.floor(innerWidth/20))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.6+.4,v:(Math.random()-.5)*.18,a:Math.random()*.32+.08}))}function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);for(const p of particles){p.y-=.12;p.x+=p.v;if(p.y<0)p.y=innerHeight;if(p.x<0||p.x>innerWidth)p.v*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle="rgba(68,190,255,"+p.a+")";ctx.fill()}requestAnimationFrame(draw)}resize();draw();addEventListener("resize",resize,{passive:true})}
 })();
 </script>
-<script src="site-text.js"></script></body>
+<script src="site-text.js"></script><script src="public-visual-overrides.js"></script>
+</body>
 </html>

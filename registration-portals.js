@@ -82,9 +82,10 @@ async function boot(){
  try{
   const state=await api('public-registration-state');
   paymentUpiId=String(state.paymentUpiId||'').trim();
+  if(state.globalRegistration==='closed'){events=[];renderEventChoices();$('loaderStatus').textContent='Registrations are currently closed by the organisers. Please check back for updates.';return;}
   try{
    const content=await api('public-content');
-   for(const row of content.pages||[]){if(row.key==='event-registration-success'&&row.enabled!==false){try{siteMessages.event_registration_success=JSON.parse(row.content||'{}')}catch{siteMessages.event_registration_success={standard:String(row.content||'')}}}}
+   for(const row of content.pages||[]){if(row.key==='event-registration-success'&&row.enabled!==false){try{siteMessages.event_registration_success=JSON.parse(row.content||'{}')}catch{siteMessages.event_registration_success={standard:String(row.content||'')}}}else if(String(row.key||'').startsWith('event-card:')&&row.enabled!==false){try{siteMessages.event_cards=siteMessages.event_cards||{};siteMessages.event_cards[row.key.slice('event-card:'.length)]=JSON.parse(row.content||'{}')}catch{}}}
   }catch{}
 
   const map=new Map((state.events||[]).map(x=>[x.key,x]));
@@ -110,7 +111,7 @@ function renderEventChoices(){
   const fee=Number(e.fee||0);
   const size=e.team?(e.teamMin===e.teamMax?String(e.teamMin)+' MEMBERS':String(e.teamMin||2)+'–'+String(e.teamMax||6)+' MEMBERS'):'INDIVIDUAL';
   const feeLabel=fee?'₹'+fee.toLocaleString('en-IN')+(e.team?' / TEAM':' / PERSON'):'FREE';
-  return '<article class="identity-card event-choice-card"><div class="choice-index">EVENT '+esc(e.serial)+'</div><h3>'+esc(e.displayTitle||e.title)+'</h3><div class="event-choice-meta"><span>'+esc(size)+'</span><b>'+esc(feeLabel)+'</b></div><button class="portal-btn event-select" data-key="'+esc(e.key)+'" type="button">VIEW DETAILS <span>→</span></button></article>';
+  return '<article class="identity-card event-choice-card"><div class="choice-index">EVENT '+esc(e.serial)+'</div><h3>'+esc(e.displayTitle||e.title)+'</h3><div class="event-choice-meta"><span>'+esc(size)+'</span><b>'+esc(feeLabel)+'</b></div>'+(e.registrationOpen===false?'<p class="event-closed-label">REGISTRATION CLOSED</p>':'')+'<button class="portal-btn event-select" data-key="'+esc(e.key)+'" type="button">VIEW DETAILS <span>→</span></button></article>';
  }).join('');
  document.querySelectorAll('.event-select').forEach(b=>b.addEventListener('click',()=>showEventDetails(b.dataset.key)));
 }
@@ -180,11 +181,12 @@ function presentationForEvent(e){
 }
 function showEventDetails(key){
  const e=events.find(x=>x.key===key);if(!e)return;
- const o=ensureEventDetailOverlay(),view=presentationForEvent(e);if(e.description!=null)view.summary=String(e.description);if(e.note!=null)view.notes=String(e.note).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0,6);const feeLabel=key==='junior-quiz'?'PRELIMS FEE':'REGISTRATION FEE';view.details=view.details.map(([label,value])=>label===feeLabel?[label,Number(e.fee||0)>0?'₹'+Number(e.fee).toLocaleString('en-IN')+(e.team?' per team':' per participant'):'FREE']:[label,value]);if(key==='junior-quiz'){const finalFee=String(e.note||'').match(/Finals:\s*₹\s*([\d,]+)/i);if(finalFee)view.details=view.details.map(([label,value])=>label==='FINALS FEE'?[label,'₹'+finalFee[1]+' per qualified team']:[label,value]);}
- o.dataset.key=key;o.style.setProperty('--detail-accent',e.accent||'#2867df');
- o.querySelector('.event-detail-eyebrow').textContent='EVENT '+String(e.serial||'01').padStart(2,'0')+' // EXCELSIOR’27';
- o.querySelector('h2').textContent=e.displayTitle||e.title;
- o.querySelector('.event-detail-subtitle').textContent=e.subtitle|| (e.team?'TEAM EVENT':'INDIVIDUAL EVENT');
+ const o=ensureEventDetailOverlay(),view=presentationForEvent(e),custom=siteMessages.event_cards?.[key]||{};if(e.description!=null)view.summary=String(e.description);if(e.note!=null)view.notes=String(e.note).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0,6);if(custom.description)view.summary=String(custom.description);if(Array.isArray(custom.details))view.details=custom.details;if(Array.isArray(custom.points))view.notes=custom.points;if(custom.eligibility)view.eligibility=String(custom.eligibility);const feeLabel=key==='junior-quiz'?'PRELIMS FEE':'REGISTRATION FEE';view.details=view.details.map(([label,value])=>label===feeLabel?[label,Number(e.fee||0)>0?'₹'+Number(e.fee).toLocaleString('en-IN')+(e.team?' per team':' per participant'):'FREE']:[label,value]);if(key==='junior-quiz'){const finalFee=String(e.note||'').match(/Finals:\s*₹\s*([\d,]+)/i);if(finalFee)view.details=view.details.map(([label,value])=>label==='FINALS FEE'?[label,'₹'+finalFee[1]+' per qualified team']:[label,value]);}
+ o.dataset.key=key;o.style.setProperty('--detail-accent',custom.accent||e.accent||'#2867df');
+ const continueButton=o.querySelector('.event-detail-cta');continueButton.disabled=e.registrationOpen===false;continueButton.textContent=e.registrationOpen===false?'REGISTRATION CLOSED':(custom.ctaText||'CONTINUE TO REGISTRATION →');
+ o.querySelector('.event-detail-eyebrow').textContent=custom.eyebrow||('EVENT '+String(e.serial||'01').padStart(2,'0')+' // EXCELSIOR’27');
+ o.querySelector('h2').textContent=custom.title||e.displayTitle||e.title;
+ o.querySelector('.event-detail-subtitle').textContent=custom.subtitle||e.subtitle|| (e.team?'TEAM EVENT':'INDIVIDUAL EVENT');
  o.querySelector('.event-detail-description').textContent=view.summary;
  o.querySelector('.event-detail-grid').innerHTML=view.details.map(x=>'<div class="detail-stat"><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong></div>').join('');
  o.querySelector('.event-detail-eligibility').innerHTML='<span>ELIGIBILITY</span><p>'+esc(view.eligibility)+'</p>';

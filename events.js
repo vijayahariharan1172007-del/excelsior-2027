@@ -53,13 +53,15 @@ async function loadLiveEventContent() {
       if (portal) {
         section.hidden = portal.enabled === false;
         const data = EVENT_OVERLAYS[cardKey];
+        const cardRow = (contentState.pages || []).find(item => item.key === 'event-card:' + LIVE_EVENT_KEYS[cardKey] && item.enabled !== false);
+        let customCard = {}; try { customCard = JSON.parse(cardRow?.content || '{}'); } catch {}
         if (data) {
-          if (portal.title != null && portal.title !== '') data.title = String(portal.title);
-          if (portal.subtitle != null) data.subtitle = String(portal.subtitle);
-          if (portal.description != null) data.description = String(portal.description);
+          if (!Object.prototype.hasOwnProperty.call(customCard, 'title') && portal.title != null && portal.title !== '') data.title = String(portal.title);
+          if (!Object.prototype.hasOwnProperty.call(customCard, 'subtitle') && portal.subtitle != null) data.subtitle = String(portal.subtitle);
+          if (!Object.prototype.hasOwnProperty.call(customCard, 'description') && portal.description != null) data.description = String(portal.description);
           const fee = Number(portal.fee || 0);
           const feeText = fee > 0 ? '₹' + fee.toLocaleString('en-IN') + (portal.team ? ' per team' : ' per participant') : 'FREE';
-          data.details = (data.details || []).map(([label, value]) =>
+          if (!Array.isArray(customCard.details)) data.details = (data.details || []).map(([label, value]) =>
             ['FEE', 'REGISTRATION FEE', 'PRELIMS FEE'].includes(String(label).toUpperCase())
               ? [label, feeText]
               : [label, value]
@@ -70,7 +72,8 @@ async function loadLiveEventContent() {
               label === 'FINALS FEE' ? [label, '₹' + finalFee[1] + ' per qualified team'] : [label, value]
             );
           }
-          if (portal.note != null) data.points = String(portal.note).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 5);
+          if (!Array.isArray(customCard.points) && portal.note != null) data.points = String(portal.note).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 5);
+          Object.assign(data, customCard); data.registrationOpen = portal.registrationOpen !== false;
         }
         const title = section.querySelector('h2');
         const stoneName = section.querySelector('.stone-name');
@@ -83,7 +86,10 @@ async function loadLiveEventContent() {
       }
       const assetKey = LIVE_EVENT_ASSETS[cardKey];
       const image = section.querySelector('.stone-visual img');
-      if (assetKey && assets[assetKey] && image) image.src = assets[assetKey];
+      const cardRow = (contentState.pages || []).find(item => item.key === 'event-card:' + LIVE_EVENT_KEYS[cardKey] && item.enabled !== false);
+      let cardImage = ''; try { cardImage = JSON.parse(cardRow?.content || '{}').image || ''; } catch {}
+      if (cardImage && image) image.src = cardImage;
+      else if (assetKey && assets[assetKey] && image) image.src = assets[assetKey];
     });
   } catch (error) {
     // Keep the built-in event content available if the live content endpoint is unavailable.
@@ -150,7 +156,11 @@ function openEventDetails(section) {
   detailGrid.innerHTML = (data.details || []).map(([label, value]) => `
     <div class="detail-stat"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join('');
   detailPoints.innerHTML = (data.points || []).map(point => `<span><i>✓</i>${escapeHtml(point)}</span>`).join('');
-  detailCta.textContent = data.ctaText || 'REGISTER FOR EVENT';
+  detailCta.textContent = data.registrationOpen === false ? 'REGISTRATION CLOSED' : (data.ctaText || 'REGISTER FOR EVENT');
+  detailCta.setAttribute('aria-disabled', data.registrationOpen === false ? 'true' : 'false');
+  detailCta.style.pointerEvents = data.registrationOpen === false ? 'none' : '';
+  detailCta.style.opacity = data.registrationOpen === false ? '.55' : '';
+  detailCta.href = data.registrationOpen === false ? 'javascript:void(0)' : (data.ctaLink || 'registration.html');
   const arrow = document.createElement('span');
   arrow.textContent = '›';
   detailCta.appendChild(arrow);

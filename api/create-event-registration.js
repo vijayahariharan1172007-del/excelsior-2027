@@ -1,5 +1,5 @@
 const crypto=require('crypto');
-const {supabase,ok,fail,verifyProof,getMailer,getRuntimeSecret,queueEmail}=require('../lib/server');
+const {supabase,ok,fail,verifyProof,getMailer,getRuntimeSecret,queueEmail,renderEmailTemplate}=require('../lib/server');
 function digits(v){return String(v||'').replace(/\D/g,'').slice(-10)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function sendEventConfirmation(recipients,{eventTitle,eventKey,fee,abstractEligible,teamCount}){
@@ -14,12 +14,14 @@ async function sendEventConfirmation(recipients,{eventTitle,eventKey,fee,abstrac
  try{await mailer.verify();}catch(e){console.error('Event confirmation Gmail verification failed:',e?.code||'unknown',e?.message||'');const reason=e?.code==='EAUTH'?'Gmail rejected the sender credentials. Check the App Password.':'Gmail SMTP connection failed.';await queueUnavailable(reason);return {sent:0,failed:unique.length,reason};}
  let sent=0,failed=0,reason='';
  for(const person of unique){
+  let subject='',text='',html='';
   try{
    const isPaid=Number(fee||0)>0;
-   const subject="EXCELSIOR'27 — "+eventTitle+" registration received";
-   const text="Hello "+(person.name||'Participant')+",\n\nYour registration for "+eventTitle+" has been received.\n"+(isPaid?'Your payment reference has been submitted and is awaiting organiser verification.\n':'No event registration payment is required.\n')+(abstractEligible?'Please submit the required event file through the EXCELSIOR’27 submission portal.\n':'')+"\nKeep your registered Gmail and mobile number for participant access.\n\nEPISTEME · EXCELSIOR’27";
-   const html='<p>EPISTEME · EXCELSIOR’27</p><h2>Registration received</h2><p>Hello '+esc(person.name||'Participant')+',</p><p>Your registration for <strong>'+esc(eventTitle)+'</strong> has been received.</p><p>'+(isPaid?'Your payment reference has been submitted and is awaiting organiser verification.':'No event registration payment is required.')+'</p>'+(abstractEligible?'<p>Please submit the required event file through the EXCELSIOR’27 submission portal.</p>':'')+'<p>Keep your registered Gmail and mobile number for participant access.</p><p>Registration reference: '+esc(eventKey)+' · '+esc(teamCount)+' participant(s)</p>';
-   await mailer.sendMail({from:"EXCELSIOR'27 Registration <"+sender+">",to:person.email,subject,text,html});sent++;
+   subject="EXCELSIOR'27 — "+eventTitle+" registration received";
+   text="Hello "+(person.name||'Participant')+",\n\nYour registration for "+eventTitle+" has been received.\n"+(isPaid?'Your payment reference has been submitted and is awaiting organiser verification.\n':'No event registration payment is required.\n')+(abstractEligible?'Please submit the required event file through the EXCELSIOR’27 submission portal.\n':'')+"\nKeep your registered Gmail and mobile number for participant access.\n\nEPISTEME · EXCELSIOR’27";
+   html='<p>EPISTEME · EXCELSIOR’27</p><h2>Registration received</h2><p>Hello '+esc(person.name||'Participant')+',</p><p>Your registration for <strong>'+esc(eventTitle)+'</strong> has been received.</p><p>'+(isPaid?'Your payment reference has been submitted and is awaiting organiser verification.':'No event registration payment is required.')+'</p>'+(abstractEligible?'<p>Please submit the required event file through the EXCELSIOR’27 submission portal.</p>':'')+'<p>Keep your registered Gmail and mobile number for participant access.</p><p>Registration reference: '+esc(eventKey)+' · '+esc(teamCount)+' participant(s)</p>';
+   const template=await renderEmailTemplate("event-registration",{subject,text,html},{name:person.name||"Participant",email:person.email,event_title:eventTitle,event_key:eventKey,fee:String(fee||0),team_count:String(teamCount),submission_required:abstractEligible?"Yes":"No"});
+   await mailer.sendMail({from:"EXCELSIOR'27 Registration <"+sender+">",to:person.email,...template});sent++;
   }catch(e){failed++;reason=e?.code==='EAUTH'?'Gmail rejected the sender credentials. Check the App Password.':'Gmail could not deliver one or more event confirmation emails.';try{await queueEmail({to:person.email,subject,text,html,category:'event-registration',metadata:{eventKey,teamCount},lastError:e?.message||reason});}catch(queueError){console.error('Unable to queue failed event confirmation',queueError?.message||queueError)}console.error('Event confirmation email failed for',person.email,e?.code||'unknown',e?.message||'');}
  }
  return {sent,failed,reason};
@@ -35,7 +37,9 @@ module.exports=async(req,res)=>{try{
  const access=await verifyProof(b.accessToken,'access');
  if(!access||access.masterId!==id||access.name!==name||digits(access.phone)!==phone)return fail(res,403,'Registration access verification expired. Please verify your Master ID again.');
  const m=await supabase.from('master_registrations').select('*').eq('master_id',id).maybeSingle();if(!m.data||m.data.full_name!==name||digits(m.data.phone)!==phone||String(m.data.email||'').toLowerCase()!==String(access.email||'').toLowerCase())return fail(res,403,'Identity verification failed');
+ if(eventKey==='online-events')return fail(res,404,'Registration portal unavailable');
  const p=await supabase.from('registration_portals').select('*').eq('key',eventKey).eq('enabled',true).maybeSingle();if(!p.data)return fail(res,404,'Registration portal unavailable');
+ const eventGate=await supabase.from('system_settings').select('value_json').eq('key','event_registration:'+eventKey).maybeSingle();if(eventGate.data&&(eventGate.data.value_json===false||eventGate.data.value_json?.value===false))return fail(res,403,'Registration for this event is currently closed by the organisers.');
  if(eventKey==='pre-registration')return fail(res,400,'Use the pre-registration portal for Master ID creation.');
  if(String(m.data.year||'').trim()==='1st Year'&&eventKey!=='surprise-games')return fail(res,403,'First Year students may register only for Surprise Games.');
  if(eventKey==='surprise-games'&&String(m.data.year||'').trim()!=='1st Year')return fail(res,403,'SURPRISE GAMES registration is free but available only to First Year MBBS students.');
