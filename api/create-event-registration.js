@@ -42,6 +42,10 @@ module.exports=async(req,res)=>{try{
  const allowedYears=eventKey==='symposium-1'||eventKey==='symposium-2'||eventKey==='junior-quiz'?new Set(['2nd Year','3rd Year','4th Year']):['senior-quiz','meme','poster-slogan'].includes(eventKey)?new Set(['2nd Year','4th Year']):null;
  if(allowedYears&&!allowedYears.has(String(m.data.year||'').trim()))return fail(res,403,'Your academic year is not eligible for this event.');
  if(eventKey==='surprise-games'&&Number(p.data.fee||0)!==0)return fail(res,409,'SURPRISE GAMES must remain free of charge.');
+ const isSymposium=eventKey==='symposium-1'||eventKey==='symposium-2';
+ const symposiumTopic=String(customFields.symposium_topic||'').trim();
+ if(isSymposium&&!symposiumTopic)return fail(res,400,'Enter your team’s symposium topic before completing registration.');
+ if(isSymposium&&symposiumTopic.length>180)return fail(res,400,'The symposium topic must be 180 characters or fewer.');
  const abstractRequested=String(customFields.abstract_submission_requested||'').toLowerCase()==='true';
  const abstractEligible=p.data.requires_abstract===true||abstractRequested;
  if(p.data.fee>0){if(!/^[A-Za-z0-9\-\/]{6,40}$/.test(utr))return fail(res,400,'Enter a valid 6–40 character payment UTR / transaction reference');const sameUtr=await supabase.from('event_registrations').select('id').eq('utr',utr).limit(1);if(sameUtr.error)throw sameUtr.error;if(sameUtr.data?.length)return fail(res,409,'This payment UTR has already been submitted. Please check the transaction reference.');}
