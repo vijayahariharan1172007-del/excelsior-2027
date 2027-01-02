@@ -87,13 +87,16 @@ module.exports=async(req,res)=>{
     if(b.action==='submit'){
       if(existing.data)return fail(res,409,'A submission has already been received for this event. If you need to make a correction, please contact the organising team.');
       const filePath=String(b.filePath||'').trim(),fileName=String(b.fileName||'').trim(),fileType=String(b.fileType||'').trim().toLowerCase(),fileSize=Number(b.fileSize||0);
+      const topic=String(b.topic||'').trim();
+      if(isSymposium(reg.event_key)&&!topic)return fail(res,400,'Enter the topic covered in your symposium abstract.');
+      if(topic.length>180)return fail(res,400,'The topic must be 180 characters or fewer.');
       if(!filePath||!fileName)return fail(res,400,'Submission file is required');
       if(!filePath.startsWith(`${id}/${reg.event_key}/`))return fail(res,403,'Invalid submission file path');
       if(isSymposium(reg.event_key)&&!isPdf(fileName,fileType))return fail(res,400,'Please upload your symposium abstract as a PDF file.');
       if(!isAllowedEventFile(reg.event_key,fileName))return fail(res,400,reg.event_key==='senior-quiz'?'E-poster entries must be PDF, JPG or PNG files.':'Meme entries must be JPG, PNG, GIF, MP4 or WEBM files.');
       if(!Number.isFinite(fileSize)||fileSize<=0||fileSize>10*1024*1024)return fail(res,400,'Your file exceeds the 10 MB upload limit. Please choose a smaller file.');
       const dbClient=await getSupabaseClient();const stored=await dbClient.storage.from('abstract-submissions').download(filePath);if(stored.error||!stored.data)return fail(res,400,'We couldn’t locate the uploaded file. Please select it and try the upload again.');const actualSize=Number(stored.data.size||0);if(!actualSize||actualSize>10*1024*1024||Math.abs(actualSize-fileSize)>0)return fail(res,400,'Uploaded file size does not match the declared file size. Please upload it again.');
-      const ins=await supabase.from('abstract_submissions').insert({event_registration_id:reg.id,master_id:id,event_key:reg.event_key,event_title:reg.event,title:fileName,abstract_text:'FILE SUBMISSION',team_id:teamId,team_master_ids:teamMasterIds,file_path:filePath,file_name:fileName,file_size:fileSize,file_type:fileType,status:'submitted',submitted_at:new Date().toISOString()}).select('id').maybeSingle();
+      const ins=await supabase.from('abstract_submissions').insert({event_registration_id:reg.id,master_id:id,event_key:reg.event_key,event_title:reg.event,title:fileName,abstract_text:isSymposium(reg.event_key)?'Symposium topic: '+topic:'FILE SUBMISSION',team_id:teamId,team_master_ids:teamMasterIds,file_path:filePath,file_name:fileName,file_size:fileSize,file_type:fileType,status:'submitted',submitted_at:new Date().toISOString()}).select('id').maybeSingle();
       if(ins.error){if(ins.error.code==='23505')return fail(res,409,'A submission has already been received for this event. If you need to make a correction, please contact the organising team.');throw ins.error;}
       const upd=await supabase.from('event_registrations').update({status:'pending'}).eq('id',reg.id).eq('status','awaiting_abstract');
       if(upd.error)throw upd.error;
