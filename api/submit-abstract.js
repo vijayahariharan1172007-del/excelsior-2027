@@ -27,7 +27,7 @@ async function getEligibleRegistrations(masterId){
   const portalMap=new Map((portalsRes.data||[]).map(p=>[String(p.key),p]));
   return (regsRes.data||[]).filter(r=>{
     const p=portalMap.get(String(r.event_key));
-    return p?.requires_abstract===true || fallbackSubmissionEvent(r.event_key,r.event);
+    return p?.enabled!==false && (p?.requires_abstract===true || fallbackSubmissionEvent(r.event_key,r.event));
   });
 }
 
