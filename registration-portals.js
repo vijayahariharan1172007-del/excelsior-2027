@@ -243,6 +243,7 @@ $('backToDetails').addEventListener('click',()=>showSection('portalShell'));
 $('registrationForm').addEventListener('submit',async e=>{
  e.preventDefault();
  setFormStatus('VERIFYING REGISTERED GMAIL AND MOBILE…');
+ if((current?.key==='symposium-1'||current?.key==='symposium-2')&&!String($('symposiumTopic')?.value||'').trim())return setFormStatus('Please enter your team’s symposium topic before continuing.');
  const email=String(auth?.master?.email||'').trim().toLowerCase(),ph=phone(auth?.master?.phone);
  if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)||!/^\d{10}$/.test(ph))return setFormStatus('Please verify your registered Gmail address and mobile number again.');
  let team=[];
