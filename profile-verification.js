@@ -69,7 +69,8 @@
     });
     const routes={
       HOME:'site.html',
-      REGISTRATIONS:'registration-portals.html',
+      EVENTS:'events.html',
+      REGISTRATIONS:'registration.html',
       PROFILE:'profile-verification.html',
       BROCHURE:'brochure.html',
       CONTACTS:'contact.html'
