@@ -73,7 +73,7 @@ async function loadLiveEventContent() {
             );
           }
           if (!Array.isArray(customCard.points) && portal.note != null) data.points = String(portal.note).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 5);
-          Object.assign(data, customCard);
+          Object.assign(data, customCard); data.registrationOpen = portal.registrationOpen !== false;
         }
         const title = section.querySelector('h2');
         const stoneName = section.querySelector('.stone-name');
@@ -156,7 +156,11 @@ function openEventDetails(section) {
   detailGrid.innerHTML = (data.details || []).map(([label, value]) => `
     <div class="detail-stat"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join('');
   detailPoints.innerHTML = (data.points || []).map(point => `<span><i>✓</i>${escapeHtml(point)}</span>`).join('');
-  detailCta.textContent = data.ctaText || 'REGISTER FOR EVENT';
+  detailCta.textContent = data.registrationOpen === false ? 'REGISTRATION CLOSED' : (data.ctaText || 'REGISTER FOR EVENT');
+  detailCta.setAttribute('aria-disabled', data.registrationOpen === false ? 'true' : 'false');
+  detailCta.style.pointerEvents = data.registrationOpen === false ? 'none' : '';
+  detailCta.style.opacity = data.registrationOpen === false ? '.55' : '';
+  detailCta.href = data.registrationOpen === false ? 'javascript:void(0)' : (data.ctaLink || 'registration.html');
   const arrow = document.createElement('span');
   arrow.textContent = '›';
   detailCta.appendChild(arrow);
