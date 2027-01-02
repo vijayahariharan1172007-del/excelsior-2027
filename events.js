@@ -54,14 +54,14 @@ async function loadLiveEventContent() {
         section.hidden = portal.enabled === false;
         const data = EVENT_OVERLAYS[cardKey];
         const cardRow = (contentState.pages || []).find(item => item.key === 'event-card:' + LIVE_EVENT_KEYS[cardKey] && item.enabled !== false);
-        if (cardRow && data) { try { const custom = JSON.parse(cardRow.content || '{}'); Object.assign(data, custom); } catch {} }
+        let customCard = {}; try { customCard = JSON.parse(cardRow?.content || '{}'); } catch {}
         if (data) {
-          if (portal.title != null && portal.title !== '') data.title = String(portal.title);
-          if (portal.subtitle != null) data.subtitle = String(portal.subtitle);
-          if (portal.description != null) data.description = String(portal.description);
+          if (!Object.prototype.hasOwnProperty.call(customCard, 'title') && portal.title != null && portal.title !== '') data.title = String(portal.title);
+          if (!Object.prototype.hasOwnProperty.call(customCard, 'subtitle') && portal.subtitle != null) data.subtitle = String(portal.subtitle);
+          if (!Object.prototype.hasOwnProperty.call(customCard, 'description') && portal.description != null) data.description = String(portal.description);
           const fee = Number(portal.fee || 0);
           const feeText = fee > 0 ? '₹' + fee.toLocaleString('en-IN') + (portal.team ? ' per team' : ' per participant') : 'FREE';
-          data.details = (data.details || []).map(([label, value]) =>
+          if (!Array.isArray(customCard.details)) data.details = (data.details || []).map(([label, value]) =>
             ['FEE', 'REGISTRATION FEE', 'PRELIMS FEE'].includes(String(label).toUpperCase())
               ? [label, feeText]
               : [label, value]
@@ -72,7 +72,8 @@ async function loadLiveEventContent() {
               label === 'FINALS FEE' ? [label, '₹' + finalFee[1] + ' per qualified team'] : [label, value]
             );
           }
-          if (portal.note != null) data.points = String(portal.note).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 5);
+          if (!Array.isArray(customCard.points) && portal.note != null) data.points = String(portal.note).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 5);
+          Object.assign(data, customCard);
         }
         const title = section.querySelector('h2');
         const stoneName = section.querySelector('.stone-name');
