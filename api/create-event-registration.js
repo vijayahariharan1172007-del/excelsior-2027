@@ -35,6 +35,7 @@ module.exports=async(req,res)=>{try{
  const access=await verifyProof(b.accessToken,'access');
  if(!access||access.masterId!==id||access.name!==name||digits(access.phone)!==phone)return fail(res,403,'Registration access verification expired. Please verify your Master ID again.');
  const m=await supabase.from('master_registrations').select('*').eq('master_id',id).maybeSingle();if(!m.data||m.data.full_name!==name||digits(m.data.phone)!==phone||String(m.data.email||'').toLowerCase()!==String(access.email||'').toLowerCase())return fail(res,403,'Identity verification failed');
+ if(eventKey==='online-events')return fail(res,404,'Registration portal unavailable');
  const p=await supabase.from('registration_portals').select('*').eq('key',eventKey).eq('enabled',true).maybeSingle();if(!p.data)return fail(res,404,'Registration portal unavailable');
  if(eventKey==='pre-registration')return fail(res,400,'Use the pre-registration portal for Master ID creation.');
  if(String(m.data.year||'').trim()==='1st Year'&&eventKey!=='surprise-games')return fail(res,403,'First Year students may register only for Surprise Games.');
