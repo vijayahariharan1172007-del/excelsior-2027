@@ -209,6 +209,10 @@ function openEvent(key){
    ? '<strong>✓ PARTICIPANT SESSION VERIFIED</strong><span>'+esc(auth.master.name||'Participant')+' • '+esc(auth.master.email||'')+' • '+esc(auth.master.phone||'')+'</span>'
    : '';
  }
+ const isSymposium=current.key==='symposium-1'||current.key==='symposium-2';
+ $('symposiumTopicField').hidden=!isSymposium;
+ $('symposiumTopic').value='';
+ $('symposiumTopic').required=isSymposium;
  $('teamFields').hidden=!current.team;
  $('abstractInfo').hidden=true;
  $('teamList').innerHTML='';
@@ -302,6 +306,9 @@ async function openPayment(){
  showSection('paymentGate');
 }
 async function completeRegistration(utr=''){
+ const isSymposium=current?.key==='symposium-1'||current?.key==='symposium-2';
+ const symposiumTopic=String($('symposiumTopic')?.value||'').trim();
+ if(isSymposium&&!symposiumTopic)throw Error('Please enter your team’s symposium topic before continuing.');
  const fee=Number(current?.fee||0),btn=$('continueToPortal');
  if(fee>0&&!/^[A-Za-z0-9\-/]{6,40}$/.test(String(utr||'').trim()))throw Error('Please enter the 6–40 character UPI transaction reference (UTR) for your payment.');
  if(btn)btn.disabled=true;
@@ -309,7 +316,7 @@ async function completeRegistration(utr=''){
  $('creationStatus').textContent='Confirming your event registration…';
  $('creationOverlay').hidden=false;document.body.classList.add('creation-active');
  try{
-  const created=await api('create-event-registration',{accessToken:auth.accessToken,masterId:auth.master.masterId,name:auth.master.name,phone:auth.master.phone,eventKey:current.key,utr:fee?String(utr).trim():'',customFields:{},teamMembers:current.team?current.verifiedTeam||[]:[]});
+  const created=await api('create-event-registration',{accessToken:auth.accessToken,masterId:auth.master.masterId,name:auth.master.name,phone:auth.master.phone,eventKey:current.key,utr:fee?String(utr).trim():'',customFields:isSymposium?{symposium_topic:symposiumTopic}:{},teamMembers:current.team?current.verifiedTeam||[]:[]});
   $('successEvent').textContent=current.displayTitle||current.title;
   const registrationMessage=current.key==='symposium-1'||current.key==='symposium-2'
    ?'Your team registration has been received. Submit one PDF abstract per team using the button below.'
