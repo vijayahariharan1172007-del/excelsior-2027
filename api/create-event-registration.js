@@ -1,5 +1,5 @@
 const crypto=require('crypto');
-const {supabase,ok,fail,verifyProof,getMailer,getRuntimeSecret,queueEmail}=require('../lib/server');
+const {supabase,ok,fail,verifyProof,getMailer,getRuntimeSecret,queueEmail,renderEmailTemplate}=require('../lib/server');
 function digits(v){return String(v||'').replace(/\D/g,'').slice(-10)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function sendEventConfirmation(recipients,{eventTitle,eventKey,fee,abstractEligible,teamCount}){
@@ -19,7 +19,8 @@ async function sendEventConfirmation(recipients,{eventTitle,eventKey,fee,abstrac
    const subject="EXCELSIOR'27 — "+eventTitle+" registration received";
    const text="Hello "+(person.name||'Participant')+",\n\nYour registration for "+eventTitle+" has been received.\n"+(isPaid?'Your payment reference has been submitted and is awaiting organiser verification.\n':'No event registration payment is required.\n')+(abstractEligible?'Please submit the required event file through the EXCELSIOR’27 submission portal.\n':'')+"\nKeep your registered Gmail and mobile number for participant access.\n\nEPISTEME · EXCELSIOR’27";
    const html='<p>EPISTEME · EXCELSIOR’27</p><h2>Registration received</h2><p>Hello '+esc(person.name||'Participant')+',</p><p>Your registration for <strong>'+esc(eventTitle)+'</strong> has been received.</p><p>'+(isPaid?'Your payment reference has been submitted and is awaiting organiser verification.':'No event registration payment is required.')+'</p>'+(abstractEligible?'<p>Please submit the required event file through the EXCELSIOR’27 submission portal.</p>':'')+'<p>Keep your registered Gmail and mobile number for participant access.</p><p>Registration reference: '+esc(eventKey)+' · '+esc(teamCount)+' participant(s)</p>';
-   await mailer.sendMail({from:"EXCELSIOR'27 Registration <"+sender+">",to:person.email,subject,text,html});sent++;
+   const template=await renderEmailTemplate("event-registration",{subject,text,html},{name:person.name||"Participant",email:person.email,event_title:eventTitle,event_key:eventKey,fee:String(fee||0),team_count:String(teamCount),submission_required:abstractEligible?"Yes":"No"});
+   await mailer.sendMail({from:"EXCELSIOR'27 Registration <"+sender+">",to:person.email,...template});sent++;;
   }catch(e){failed++;reason=e?.code==='EAUTH'?'Gmail rejected the sender credentials. Check the App Password.':'Gmail could not deliver one or more event confirmation emails.';try{await queueEmail({to:person.email,subject,text,html,category:'event-registration',metadata:{eventKey,teamCount},lastError:e?.message||reason});}catch(queueError){console.error('Unable to queue failed event confirmation',queueError?.message||queueError)}console.error('Event confirmation email failed for',person.email,e?.code||'unknown',e?.message||'');}
  }
  return {sent,failed,reason};
