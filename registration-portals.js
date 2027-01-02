@@ -82,6 +82,7 @@ async function boot(){
  try{
   const state=await api('public-registration-state');
   paymentUpiId=String(state.paymentUpiId||'').trim();
+  if(state.globalRegistration==='closed'){events=[];renderEventChoices();$('loaderStatus').textContent='Registrations are currently closed by the organisers. Please check back for updates.';return;}
   try{
    const content=await api('public-content');
    for(const row of content.pages||[]){if(row.key==='event-registration-success'&&row.enabled!==false){try{siteMessages.event_registration_success=JSON.parse(row.content||'{}')}catch{siteMessages.event_registration_success={standard:String(row.content||'')}}}}
