@@ -1,6 +1,6 @@
 const crypto=require('crypto');
 
-const {supabase,ok,fail,getMailer,getRuntimeSecret,verifyProof,queueEmail}=require('../lib/server');
+const {supabase,ok,fail,getMailer,getRuntimeSecret,verifyProof,queueEmail,renderEmailTemplate}=require('../lib/server');
 async function getPreRegistrationFee(){
  const r=await supabase.from('registration_portals').select('fee,enabled').eq('key','pre-registration').maybeSingle();
  if(r.error)throw r.error;
@@ -68,13 +68,12 @@ async function sendConfirmations(people,mailer){
     const base=String(await getRuntimeSecret('public_base_url',process.env.PUBLIC_BASE_URL||process.env.URL||'')).trim().replace(/\/$/,'');
    if(!base)throw new Error('Public website URL is not configured for QR links.');
    const qrLink=base+'/qr-display.html?token='+encodeURIComponent(credential.data.token);
-   await mailer.sendMail({
-    from:`EXCELSIOR'27 Registration <${sender}>`,
-    to:p.email,
+   const template=await renderEmailTemplate("master-registration",{
     subject:"EXCELSIOR'27 — Master Registration successful",
-    text:"Hello "+p.name+",\n\nYour EXCELSIOR'27 Master Registration has been successfully completed.\nYour Master ID is "+p.masterId+". Your secure participant QR is available through the private link below. Keep this link private and show the QR only to an authorised EXCELSIOR’27 event administrator when requested.\nView your participant QR: "+qrLink+"\n\nUse this registered Gmail address and mobile number to access event registration and your participant profile.\n\nThank you for registering with EXCELSIOR’27.",
-    html:'<p>EXCELSIOR’27 — Master Registration successful</p><p>Hello '+esc(p.name)+',</p><p>Your Master Registration is complete.</p><p><strong>Master ID: '+esc(p.masterId)+'</strong></p><p>Your secure participant QR is available through the private link below. Keep this link private and show the QR only to an authorised EXCELSIOR’27 event administrator when requested.</p><p><a href="'+qrLink+'">View your participant QR</a></p><p>Use this registered Gmail address and mobile number to access event registration and your participant profile.</p><p>Thank you for registering with EXCELSIOR’27.</p>',
-   });sent++;
+    text:"Hello {{name}},\\n\\nYour EXCELSIOR'27 Master Registration has been successfully completed.\\nYour Master ID is {{master_id}}. Your secure participant QR is available through the private link below. Keep this link private.\\nView your participant QR: {{qr_link}}\\n\\nUse your registered Gmail address and mobile number to access event registration and your participant profile.\\n\\nThank you for registering with EXCELSIOR’27.",
+    html:'<p>EXCELSIOR’27 — Master Registration successful</p><p>Hello {{name}},</p><p>Your Master Registration is complete.</p><p><strong>Master ID: {{master_id}}</strong></p><p>Your secure participant QR is available through the private link below. Keep this link private.</p><p><a href="{{qr_link}}">View your participant QR</a></p><p>Use your registered Gmail address and mobile number to access event registration and your participant profile.</p><p>Thank you for registering with EXCELSIOR’27.</p>'
+   },{name:p.name,master_id:p.masterId,qr_link:qrLink,email:p.email});
+   await mailer.sendMail({from:`EXCELSIOR'27 Registration <${sender}>`,to:p.email,...template});sent++;+;
   }catch(e){failed++;reason=e?.code==='EAUTH'?'Gmail rejected the sender credentials. Check the Gmail App Password.':'Gmail could not deliver one or more confirmation emails.';try{await queueEmail({to:p.email,subject:"EXCELSIOR'27 — Master Registration successful",text:"Hello "+p.name+",\n\nYour EXCELSIOR'27 Master Registration is complete. Your Master ID is "+p.masterId+". Use your registered Gmail and mobile number to access your profile and event registration.\n\nThank you.",html:'<p>Hello '+esc(p.name)+',</p><p>Your EXCELSIOR’27 Master Registration is complete.</p><p><strong>Master ID: '+esc(p.masterId)+'</strong></p><p>Use your registered Gmail and mobile number to access your profile and event registration.</p>',category:'master-registration',metadata:{masterId:p.masterId},lastError:e?.message||reason});}catch(queueError){console.error('Unable to queue failed Master Registration email',queueError?.message||queueError)}console.error('group pre-registration email failed',p.email,e?.code||'unknown',e?.message||'')}
  }
  return {sent,failed,reason};
