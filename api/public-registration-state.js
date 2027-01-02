@@ -6,7 +6,7 @@ module.exports=async(req,res)=>{try{if(req.method!=='POST')return fail(res,405,'
  const runtime={phone_otp_enabled:false,gmail_verification_enabled:false,access_session_hours:1};let paymentUpiId='';
  for(const row of settings||[]){const v=row.value_json;if(row.key==='payment_upi_id'){paymentUpiId=typeof v==='string'?v:String(v?.upi_id||v?.value||'').trim();continue;}runtime[row.key]=v&&Object.prototype.hasOwnProperty.call(v,'value')?v.value:v;}
  if(c?.public_portal==='maintenance')return ok(res,{ok:true,events:[],maintenance:true,runtime});
- const {data,error}=await supabase.from('registration_portals').select('key,serial,title,subtitle,fee,qr,note,description,fields,team,requires_abstract,enabled').order('serial');
+ const {data,error}=await supabase.from('registration_portals').select('key,serial,title,subtitle,fee,qr,note,description,fields,team,requires_abstract,enabled').neq('key','online-events').order('serial');
  if(error)return ok(res,{ok:true,events:DEFAULT_REGISTRATION_PORTALS,runtime,paymentUpiId,localFallback:true});
  const map=new Map((data||[]).map(e=>[e.key,e]));
  if(!map.has('pre-registration'))map.set('pre-registration',DEFAULT_REGISTRATION_PORTALS[0]);
