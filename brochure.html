@@ -1,19 +1,22 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Brochure | EXCELSIOR'27</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Orbitron:wght@500;600;700;800&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="contact.css"><link rel="stylesheet" href="navigation.css"><link rel="stylesheet" href="jarvis-hud.css"><link rel="stylesheet" href="action-loader.css">
 <style>
-.brochure-page{position:relative;z-index:10;width:min(1100px,94vw);margin:0 auto 34px}
-.brochure-frame{height:calc(100svh - 245px);min-height:520px;max-height:1050px;overflow:hidden;border:1px solid rgba(255,193,47,.58);border-radius:12px;background:#090909;box-shadow:0 0 35px rgba(255,164,15,.16),inset 0 0 25px rgba(255,186,27,.05)}
-.brochure-frame iframe{display:block;width:100%;height:100%;border:0;background:#111}
-.brochure-actions{display:flex;justify-content:center;gap:12px;margin:13px 0 0}
-.brochure-actions a{padding:9px 14px;border:1px solid rgba(255,193,47,.55);border-radius:6px;color:#ffe6a2;text-decoration:none;font:600 .62rem Orbitron,sans-serif;letter-spacing:.08em;background:rgba(30,18,2,.8)}
-@media(max-width:600px){.topbar{min-height:145px!important}.brochure-page{width:96vw}.brochure-frame{height:calc(100svh - 210px);min-height:420px;border-radius:8px}.brochure-actions a{font-size:.55rem}}
+:root{color-scheme:dark}.brochure-page{position:relative;z-index:10;width:min(1180px,96vw);margin:0 auto 30px}.magic-title{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 15px;color:#ffe2a0;font:700 .68rem Orbitron,sans-serif;letter-spacing:.16em}.magic-title span{height:1px;width:min(18vw,140px);background:linear-gradient(90deg,transparent,#dba83f)}.magic-title span:last-child{transform:rotate(180deg)}
+.flipbook-shell{position:relative;min-height:520px;padding:clamp(10px,2vw,24px);display:grid;place-items:center;overflow:hidden;border:1px solid rgba(255,193,47,.45);border-radius:16px;background:radial-gradient(ellipse at center,#211707 0%,#090a0d 72%);box-shadow:0 0 38px rgba(255,164,15,.14),inset 0 0 30px rgba(255,186,27,.05)}
+.flipbook-shell:before{content:"";position:absolute;inset:8% 12%;pointer-events:none;background:radial-gradient(ellipse,rgba(217,158,49,.12),transparent 68%);filter:blur(20px)}
+.flipbook{position:relative;z-index:1;margin:auto}.flipbook .page{background:#f4efe5;overflow:hidden;box-shadow:0 4px 18px #0008}.flipbook .page canvas{display:block;width:100%;height:100%;object-fit:contain}.flipbook .page.cover{background:#17120b;color:#e8c16d;display:grid;place-items:center;text-align:center;font:700 1rem Cinzel,serif;letter-spacing:.12em;padding:22px}
+.flipbook-loading{position:absolute;z-index:3;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:rgba(5,7,10,.94);color:#f5d58e;font:600 .68rem Orbitron,sans-serif;letter-spacing:.1em}.flipbook-loading[hidden]{display:none}.loader-ring{width:34px;height:34px;margin:auto;border:2px solid #6c5325;border-top-color:#f0c45d;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.flipbook-error{max-width:420px;padding:20px;color:#ffe1b2;text-align:center;font:500 .8rem/1.7 Montserrat,sans-serif}.flipbook-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px auto 0}.flipbook-controls button,.flipbook-controls a{min-height:40px;padding:9px 15px;border:1px solid rgba(255,193,47,.5);border-radius:7px;background:rgba(30,18,2,.86);color:#ffe6a2;text-decoration:none;font:600 .6rem Orbitron,sans-serif;letter-spacing:.06em;cursor:pointer}.flipbook-controls button:disabled{opacity:.35;cursor:not-allowed}.page-counter{min-width:110px;text-align:center;color:#e9d6ae;font:600 .6rem Orbitron,sans-serif;letter-spacing:.06em}.flipbook-hint{text-align:center;margin:11px 0 0;color:#a99a7d;font:500 .58rem Montserrat,sans-serif}
+@media(max-width:600px){.topbar{min-height:145px!important}.brochure-page{width:98vw}.flipbook-shell{min-height:430px;padding:5px;border-radius:9px}.flipbook-controls{gap:6px}.flipbook-controls button{padding:9px 11px;font-size:.53rem}.page-counter{min-width:82px;font-size:.53rem}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://unpkg.com/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
 </head>
 <body>
 <div class="magic-field" aria-hidden="true"><div class="magic-circle circle-one"></div><div class="magic-circle circle-two"></div><div class="magic-circle circle-three"></div><div class="sparkles"></div></div>
@@ -24,13 +27,14 @@
 </header>
 <main class="brochure-page">
 <div class="magic-title"><span></span><b>OFFICIAL EVENT BROCHURE</b><span></span></div>
-<section class="brochure-frame" aria-label="EXCELSIOR 2027 brochure">
-<iframe title="EXCELSIOR'27 official brochure" src="https://rhglnkldrydvrfnrxirg.supabase.co/storage/v1/object/public/excelsior-brochure/brochure.pdf#view=FitH" loading="eager"></iframe>
+<section class="flipbook-shell" aria-label="Interactive EXCELSIOR 2027 brochure">
+<div class="flipbook-loading" id="flipLoading"><span class="loader-ring"></span><span id="loadingText">PREPARING YOUR BROCHURE…</span></div>
+<div id="flipbook" class="flipbook" aria-live="polite"></div>
 </section>
-<div class="brochure-actions"><a href="https://rhglnkldrydvrfnrxirg.supabase.co/storage/v1/object/public/excelsior-brochure/brochure.pdf" target="_blank" rel="noopener">OPEN PDF IN NEW TAB</a></div>
+<div class="flipbook-controls"><button id="firstPage" type="button">⟪ FIRST</button><button id="prevPage" type="button">‹ PREVIOUS</button><span class="page-counter" id="pageCounter">PAGE — / —</span><button id="nextPage" type="button">NEXT ›</button><button id="lastPage" type="button">LAST ⟫</button><button id="fullScreen" type="button">FULL SCREEN ⛶</button><a id="openPdf" href="https://rhglnkldrydvrfnrxirg.supabase.co/storage/v1/object/public/excelsior-brochure/brochure.pdf" target="_blank" rel="noopener">OPEN PDF ↗</a></div>
+<p class="flipbook-hint">Swipe or tap the page edges to turn pages · Use arrow keys on desktop</p>
 </main>
-<div class="jarvis-panel" id="jarvisPanel" aria-hidden="true">
-<div class="jarvis-hud" role="dialog" aria-label="J.A.R.V.I.S. command interface">
+<div class="jarvis-panel" id="jarvisPanel" aria-hidden="true"><div class="jarvis-hud" role="dialog" aria-label="J.A.R.V.I.S. command interface">
 <header class="jarvis-hud-header"><div class="jarvis-brand"><strong>J A R V I S</strong><span>YOUR EVENT ASSISTANT</span><i class="jarvis-header-line"></i></div><div class="jarvis-header-meta"><b>NAVIGATE</b> &nbsp;•&nbsp; EXPLORE &nbsp;•&nbsp; ACHIEVE</div></header>
 <button class="jarvis-close" id="jarvisClose" type="button">CLOSE INTERFACE</button>
 <nav class="jarvis-links" aria-label="JARVIS navigation">
@@ -40,11 +44,44 @@
 <button type="button" data-target="PROFILE"><span class="jarvis-link-icon">●</span><span class="jarvis-link-copy">PROFILE<small>PARTICIPANT COMMAND PROFILE</small></span><i class="jarvis-link-arrow"></i></button>
 <button type="button" data-target="BROCHURE"><span class="jarvis-link-icon">≡</span><span class="jarvis-link-copy">BROCHURE<small>EVENT PROTOCOLS &amp; GUIDELINES</small></span><i class="jarvis-link-arrow"></i></button>
 <button type="button" data-target="CONTACTS"><span class="jarvis-link-icon">◉</span><span class="jarvis-link-copy">CONTACT US<small>CONNECT WITH EXCELSIOR COMMAND</small></span><i class="jarvis-link-arrow"></i></button>
-</nav><div class="jarvis-status"><i></i>CORE ONLINE &nbsp;•&nbsp; SECURE LINK &nbsp;•&nbsp; READY</div>
-</div></div>
+</nav><div class="jarvis-status"><i></i>CORE ONLINE &nbsp;•&nbsp; SECURE LINK &nbsp;•&nbsp; READY</div></div></div>
 <footer><b>EPISTEME // EXCELSIOR'27</b><i>THE SANCTUM IS OPEN</i></footer>
 <script>
 (()=>{const panel=document.getElementById('jarvisPanel'),btn=document.getElementById('jarvisBtn'),close=document.getElementById('jarvisClose');const routes={HOME:'site.html',EVENTS:'events.html',REGISTRATIONS:'registration.html',PROFILE:'profile-verification.html',BROCHURE:'brochure.html',CONTACTS:'contact.html'};btn.addEventListener('click',()=>{panel.classList.add('open');panel.setAttribute('aria-hidden','false')});function shut(){panel.classList.remove('open');panel.setAttribute('aria-hidden','true')}close.addEventListener('click',shut);panel.addEventListener('click',e=>{if(e.target===panel)shut()});panel.querySelectorAll('[data-target]').forEach(b=>b.addEventListener('click',()=>{const url=routes[b.dataset.target];if(url&&url!=='brochure.html')location.href=url;else shut()}));document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()})})();
+</script>
+<script>
+(async()=>{
+ const pdfUrl='https://rhglnkldrydvrfnrxirg.supabase.co/storage/v1/object/public/excelsior-brochure/brochure.pdf?v='+Date.now();
+ const loading=document.getElementById('flipLoading'),loadingText=document.getElementById('loadingText'),host=document.getElementById('flipbook'),counter=document.getElementById('pageCounter');
+ let flip=null,total=0;
+ const showError=message=>{loading.innerHTML='<div class="flipbook-error">'+message+'<br><a href="'+pdfUrl+'" target="_blank" rel="noopener" style="color:#f3ce77">Open the PDF directly</a></div>'};
+ const setCounter=page=>{counter.textContent='PAGE '+page+' / '+total;document.getElementById('prevPage').disabled=page<=1;document.getElementById('firstPage').disabled=page<=1;document.getElementById('nextPage').disabled=page>=total;document.getElementById('lastPage').disabled=page>=total};
+ try{
+  if(!window.pdfjsLib||!window.St)throw new Error('The flipbook reader could not be loaded. Please check your connection.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({url:pdfUrl}).promise;total=pdf.numPages;
+  if(!total)throw new Error('The brochure PDF contains no pages.');
+  const pages=[];
+  for(let n=1;n<=total;n++){
+   loadingText.textContent='RENDERING PAGE '+n+' OF '+total+'…';
+   const page=await pdf.getPage(n),viewport=page.getViewport({scale:1.25});
+   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+   canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+   await page.render({canvasContext:ctx,viewport}).promise;
+   const el=document.createElement('div');el.className='page';const image=document.createElement('img');image.src=canvas.toDataURL('image/jpeg',.88);image.alt='Brochure page '+n;image.draggable=false;image.style.cssText='display:block;width:100%;height:100%;object-fit:contain';el.appendChild(image);pages.push(el);
+  }
+  const first=pages[0];first.classList.add('cover');
+  flip=new St.PageFlip(host,{width:520,height:735,size:'stretch',minWidth:270,maxWidth:1100,minHeight:380,maxHeight:1500,showCover:true,usePortrait:true,mobileScrollSupport:false,drawShadow:true,maxShadowOpacity:.42,flippingTime:850,autoSize:true,disableFlipByClick:false});
+  flip.loadFromHTML(pages);flip.on('flip',e=>setCounter(Math.min(total,Number(e.data)+1)));setCounter(1);loading.hidden=true;
+  document.getElementById('firstPage').onclick=()=>flip.turnToPage(0);
+  document.getElementById('lastPage').onclick=()=>flip.turnToPage(total-1);
+  document.getElementById('prevPage').onclick=()=>flip.flipPrev();
+  document.getElementById('nextPage').onclick=()=>flip.flipNext();
+  document.getElementById('fullScreen').onclick=async()=>{const target=document.querySelector('.flipbook-shell');try{if(!document.fullscreenElement)await target.requestFullscreen();else await document.exitFullscreen()}catch{}};
+  document.getElementById('openPdf').href=pdfUrl;
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')flip.flipPrev();if(e.key==='ArrowRight')flip.flipNext()});
+ }catch(error){showError(error.message||'Unable to load the brochure.');}
+})();
 </script>
 <script src="content.js"></script><script src="navigation.js"></script><script src="site-text.js"></script><script src="public-visual-overrides.js"></script><script src="action-loader.js?v=1"></script>
 </body></html>
