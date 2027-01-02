@@ -1,19 +1,50 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EXCELSIOR’27 | Brochure</title>
-<meta http-equiv="refresh" content="0;url=https://rhglnkldrydvrfnrxirg.supabase.co/storage/v1/object/public/excelsior-brochure/brochure.pdf">
-<style>html,body{margin:0;min-height:100%;background:#020806;color:#eaffef;font-family:system-ui,sans-serif;display:grid;place-items:center}main{text-align:center;padding:24px}a{color:#72d48a}</style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brochure | EXCELSIOR'27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Orbitron:wght@500;600;700;800&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="contact.css"><link rel="stylesheet" href="navigation.css"><link rel="stylesheet" href="jarvis-hud.css"><link rel="stylesheet" href="action-loader.css">
+<style>
+.brochure-page{position:relative;z-index:10;width:min(1100px,94vw);margin:0 auto 34px}
+.brochure-frame{height:calc(100svh - 245px);min-height:520px;max-height:1050px;overflow:hidden;border:1px solid rgba(255,193,47,.58);border-radius:12px;background:#090909;box-shadow:0 0 35px rgba(255,164,15,.16),inset 0 0 25px rgba(255,186,27,.05)}
+.brochure-frame iframe{display:block;width:100%;height:100%;border:0;background:#111}
+.brochure-actions{display:flex;justify-content:center;gap:12px;margin:13px 0 0}
+.brochure-actions a{padding:9px 14px;border:1px solid rgba(255,193,47,.55);border-radius:6px;color:#ffe6a2;text-decoration:none;font:600 .62rem Orbitron,sans-serif;letter-spacing:.08em;background:rgba(30,18,2,.8)}
+@media(max-width:600px){.topbar{min-height:145px!important}.brochure-page{width:96vw}.brochure-frame{height:calc(100svh - 210px);min-height:420px;border-radius:8px}.brochure-actions a{font-size:.55rem}}
+</style>
 </head>
 <body>
-<main>
-<p>Opening the EXCELSIOR’27 brochure…</p>
-<p>If it does not open automatically, <a href="https://rhglnkldrydvrfnrxirg.supabase.co/storage/v1/object/public/excelsior-brochure/brochure.pdf" target="_blank" rel="noopener">open the brochure</a>.</p>
+<div class="magic-field" aria-hidden="true"><div class="magic-circle circle-one"></div><div class="magic-circle circle-two"></div><div class="magic-circle circle-three"></div><div class="sparkles"></div></div>
+<header class="topbar">
+<a class="home-btn page-link" href="site.html"><span>⌂</span><small>HOME</small></a>
+<div class="heading"><p>THE MYSTIC ARTS // GOLDEN REALM</p><h1>BROCHURE</h1><span>EXCELSIOR'27 EVENT GUIDE</span></div>
+<button class="jarvis-orb" id="jarvisBtn" type="button" aria-label="Open JARVIS menu"><span class="jarvis-ring ring-a"></span><span class="jarvis-ring ring-b"></span><img src="jarvis.webp" alt="J.A.R.V.I.S." class="jarvis-image"><span class="jarvis-scan"></span><span class="jarvis-label">J.A.R.V.I.S.</span></button>
+</header>
+<main class="brochure-page">
+<div class="magic-title"><span></span><b>OFFICIAL EVENT BROCHURE</b><span></span></div>
+<section class="brochure-frame" aria-label="EXCELSIOR 2027 brochure">
+<iframe title="EXCELSIOR'27 official brochure" src="https://rhglnkldrydvrfnrxirg.supabase.co/storage/v1/object/public/excelsior-brochure/brochure.pdf#view=FitH" loading="eager"></iframe>
+</section>
+<div class="brochure-actions"><a href="https://rhglnkldrydvrfnrxirg.supabase.co/storage/v1/object/public/excelsior-brochure/brochure.pdf" target="_blank" rel="noopener">OPEN PDF IN NEW TAB</a></div>
 </main>
+<div class="jarvis-panel" id="jarvisPanel" aria-hidden="true">
+<div class="jarvis-hud" role="dialog" aria-label="J.A.R.V.I.S. command interface">
+<header class="jarvis-hud-header"><div class="jarvis-brand"><strong>J A R V I S</strong><span>YOUR EVENT ASSISTANT</span><i class="jarvis-header-line"></i></div><div class="jarvis-header-meta"><b>NAVIGATE</b> &nbsp;•&nbsp; EXPLORE &nbsp;•&nbsp; ACHIEVE</div></header>
+<button class="jarvis-close" id="jarvisClose" type="button">CLOSE INTERFACE</button>
+<nav class="jarvis-links" aria-label="JARVIS navigation">
+<button type="button" data-target="HOME"><span class="jarvis-link-icon">⌂</span><span class="jarvis-link-copy">HOME<small>RETURN TO COMMAND DECK</small></span><i class="jarvis-link-arrow"></i></button>
+<button type="button" data-target="EVENTS"><span class="jarvis-link-icon">◇</span><span class="jarvis-link-copy">EVENTS<small>EXPLORE ALL EXCELSIOR EVENTS</small></span><i class="jarvis-link-arrow"></i></button>
+<button type="button" data-target="REGISTRATIONS"><span class="jarvis-link-icon">▣</span><span class="jarvis-link-copy">REGISTRATION<small>ACCESS EVENT REGISTRATION</small></span><i class="jarvis-link-arrow"></i></button>
+<button type="button" data-target="PROFILE"><span class="jarvis-link-icon">●</span><span class="jarvis-link-copy">PROFILE<small>PARTICIPANT COMMAND PROFILE</small></span><i class="jarvis-link-arrow"></i></button>
+<button type="button" data-target="BROCHURE"><span class="jarvis-link-icon">≡</span><span class="jarvis-link-copy">BROCHURE<small>EVENT PROTOCOLS &amp; GUIDELINES</small></span><i class="jarvis-link-arrow"></i></button>
+<button type="button" data-target="CONTACTS"><span class="jarvis-link-icon">◉</span><span class="jarvis-link-copy">CONTACT US<small>CONNECT WITH EXCELSIOR COMMAND</small></span><i class="jarvis-link-arrow"></i></button>
+</nav><div class="jarvis-status"><i></i>CORE ONLINE &nbsp;•&nbsp; SECURE LINK &nbsp;•&nbsp; READY</div>
+</div></div>
+<footer><b>EPISTEME // EXCELSIOR'27</b><i>THE SANCTUM IS OPEN</i></footer>
 <script>
-window.location.replace('https://rhglnkldrydvrfnrxirg.supabase.co/storage/v1/object/public/excelsior-brochure/brochure.pdf');
+(()=>{const panel=document.getElementById('jarvisPanel'),btn=document.getElementById('jarvisBtn'),close=document.getElementById('jarvisClose');const routes={HOME:'site.html',EVENTS:'events.html',REGISTRATIONS:'registration.html',PROFILE:'profile-verification.html',BROCHURE:'brochure.html',CONTACTS:'contact.html'};btn.addEventListener('click',()=>{panel.classList.add('open');panel.setAttribute('aria-hidden','false')});function shut(){panel.classList.remove('open');panel.setAttribute('aria-hidden','true')}close.addEventListener('click',shut);panel.addEventListener('click',e=>{if(e.target===panel)shut()});panel.querySelectorAll('[data-target]').forEach(b=>b.addEventListener('click',()=>{const url=routes[b.dataset.target];if(url&&url!=='brochure.html')location.href=url;else shut()}));document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()})})();
 </script>
-</body>
-</html>
+<script src="content.js"></script><script src="navigation.js"></script><script src="site-text.js"></script><script src="public-visual-overrides.js"></script><script src="action-loader.js?v=1"></script>
+</body></html>
